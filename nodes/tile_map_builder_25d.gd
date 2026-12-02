@@ -3,7 +3,7 @@ class_name TileMapBuilder25D extends RefCounted
 ## The 3D build logic of TileMapLayer25D.
 ##
 ## Height levels: a layer on level L puts its blocks at Y [L-1, L) and its
-## extruded walls at Y [L, L + wall_height). A tile drawn at row R on level L
+## extruded walls at Y [L, L + 1). A tile drawn at row R on level L
 ## puts its 3D cell at Z = R + L, so its top face projects back onto row R.
 
 const ITEM_LAYER := "Item"
@@ -54,9 +54,9 @@ static func fill_grid_map(grid_map: GridMap, layer: TileMapLayer, level: int, me
 
 
 ## Returns the 2D origin of a layer in tile units, for the 3D nodes that mirror it.
-static func origin_3d(node: Node2D, tile_size: Vector2i, cell_offset: Vector3) -> Vector3:
+static func origin_3d(node: Node2D, tile_size: Vector2i) -> Vector3:
 	var origin := node.global_position if node.is_inside_tree() else node.position
-	return Vector3(origin.x / tile_size.x, 0.0, origin.y / tile_size.y) + cell_offset
+	return Vector3(origin.x / tile_size.x, 0.0, origin.y / tile_size.y)
 
 
 ## Rebuilds the extruded walls of one TileMapLayer in a StaticBody3D.

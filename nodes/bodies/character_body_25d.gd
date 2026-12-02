@@ -3,8 +3,8 @@
 class_name CharacterBody25D extends PhysicsBody25D
 ## A character body, like CharacterBody2D. A hidden CharacterBody3D (`core`) does the collision.
 ## Set `velocity` (px/s on the ground plane: x = east, y = south) and call move_and_slide().
-## `velocity` is not the drawn screen velocity: on a ramp that goes north or south, the drawn
-## y speed differs from velocity.y. Up and down is `vertical_velocity`, in blocks/s.
+## With floor_constant_speed on, descending draws at this speed. A climb draws at 70% speed.
+## Up and down is `vertical_velocity`, in blocks/s.
 ##
 ## Gravity: off by default, as on CharacterBody2D. With use_gravity on, move_and_slide() applies
 ## gravity_3d to vertical_velocity, and a physics frame with no move_and_slide() call still falls.
@@ -16,6 +16,8 @@ class_name CharacterBody25D extends PhysicsBody25D
 ## After a teleport above the ground with use_gravity on, gravity waits this many physics frames
 ## at most for a floor to appear under the feet. A region that is still loading has no floor yet.
 const AWAIT_FLOOR_FRAMES: int = 600
+## Drawn speed of a climb, as a fraction of `velocity`. The same fraction on every slope.
+const CLIMB_DRAWN_SPEED: float = 0.7
 
 ## Ground-plane velocity in px/s (x = east, y = south).
 var velocity: Vector2 = Vector2.ZERO
@@ -57,7 +59,9 @@ var _requested_velocity: Vector2 = Vector2.ZERO
 	set(value):
 		floor_stop_on_slope = value
 		if core: _body().floor_stop_on_slope = value
-@export var floor_constant_speed: bool = false:
+## On, downhill draws at `velocity`, and a climb draws at 70% speed.
+## Off leaves Godot's downhill speedup.
+@export var floor_constant_speed: bool = true:
 	set(value):
 		floor_constant_speed = value
 		if core: _body().floor_constant_speed = value
@@ -106,16 +110,24 @@ var _requested_velocity: Vector2 = Vector2.ZERO
 @export_custom(PROPERTY_HINT_NONE, "suffix:px") var footprint_radius: float = 6.0
 ## Height of the body, in blocks. The capsule is BODY_CLEARANCE shorter.
 @export_custom(PROPERTY_HINT_NONE, "suffix:blocks") var body_height: float = 1.0
-## How far the draw-order whisker reaches toward the camera, in blocks. Zero means no whisker.
-@export_custom(PROPERTY_HINT_NONE, "suffix:blocks") var whisker_reach: float = 3.0
+
+
+## Not shown. Grounded motion, the floor flags, and the platform filters stay at their defaults.
+func _validate_property(property: Dictionary) -> void:
+	super._validate_property(property)
+	if String(property.name) in [
+		"motion_mode", "up_direction_3d", "slide_on_ceiling", "wall_min_slide_angle",
+		"floor_stop_on_slope", "floor_block_on_wall",
+		"Moving Platform", "platform_on_leave", "platform_floor_layers", "platform_wall_layers",
+	]:
+		property.usage &= ~PROPERTY_USAGE_EDITOR
 
 
 func _ready() -> void:
 	super._ready()
 	if Engine.is_editor_hint():
 		return
-	if not has_shape_child(CollisionShape25D.Role.COLLISION): _add_body_shape()
-	if not has_shape_child(CollisionShape25D.Role.WHISKER) and whisker_reach > 0.0: _add_whisker()
+	if not has_shape_child(): _add_body_shape()
 	_attach_navigation_agent()
 	if use_gravity:
 		# Run after the scripts that call move_and_slide(), so a frame with no call still falls.
@@ -265,7 +277,8 @@ func push(motion: Vector2) -> Vector2:
 	var start := body.global_transform
 	var saved_velocity := body.velocity
 	# A move_and_collide() along the floor stops at once when safe_margin is small, so slide instead.
-	body.velocity = Vector3(motion.x, 0.0, motion.y) / tile_size / get_physics_process_delta_time()
+	var planar := _planar_velocity_for_floor(motion / get_physics_process_delta_time())
+	body.velocity = Vector3(planar.x, 0.0, planar.y) / tile_size
 	body.move_and_slide()
 	body.velocity = saved_velocity
 	if not _has_floor_below():
@@ -323,13 +336,43 @@ func _slide(delta: float) -> bool:
 	var body := _body()
 	var before := _get_position_2d()
 	_requested_velocity = velocity
-	body.velocity = Vector3(velocity.x / tile_size, vertical_velocity, velocity.y / tile_size)
+	var planar := _planar_velocity_for_floor(velocity)
+	body.velocity = Vector3(planar.x / tile_size, vertical_velocity, planar.y / tile_size)
 	var collided := body.move_and_slide()
 	velocity = _ground(body.velocity) * tile_size
 	vertical_velocity = body.velocity.y
 	update_pos()
 	_position_delta = _get_position_2d() - before
 	return collided
+
+
+## Ground-plane px/s to give the 3D body. With floor_constant_speed on, the slide walks the
+## horizontal length of this vector along the slope. Drawn y is Z − height, so that step is scaled
+## to keep the sprite at `wish` downhill. A climb is scaled again by 0.7.
+func _planar_velocity_for_floor(wish: Vector2) -> Vector2:
+	if not floor_constant_speed or not is_on_floor() or wish.length_squared() < 0.0001:
+		return wish
+	return wish * _drawn_speed_scale(get_floor_normal_3d(), wish)
+
+
+## How much to slow a ground step. Descending draws at `wish`. Climbing multiplies by
+## CLIMB_DRAWN_SPEED, the same fraction on every slope. The 3D direction is the wish slid onto
+## the floor. A ramp that cancels on screen (drawn length 0) is left alone.
+func _drawn_speed_scale(floor_normal: Vector3, wish: Vector2) -> float:
+	if floor_normal.length_squared() < 0.0001:
+		return 1.0
+	var normal := floor_normal.normalized()
+	var along := Vector3(wish.x, 0.0, wish.y).slide(normal)
+	if along.length_squared() < 0.0001:
+		return 1.0
+	along = along.normalized()
+	var drawn_length := Vector2(along.x, along.z - along.y).length()
+	if drawn_length < 0.001:
+		return 1.0
+	var scale := 1.0 / drawn_length
+	if along.y > 0.0 and normal.y > 0.0:
+		scale *= CLIMB_DRAWN_SPEED
+	return scale
 
 
 func _body() -> CharacterBody3D:
@@ -353,24 +396,7 @@ func _add_body_shape() -> void:
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = footprint_radius / tile_size
 	capsule.height = maxf(body_height - BODY_CLEARANCE, capsule.radius * 2.0)
-	add_shape_3d(capsule, Vector3(0.0, capsule.height / 2.0, 0.0), CollisionShape25D.Role.COLLISION, "BodyShape")
-
-
-## The whisker is the body's box swept toward the camera (up and south).
-## Level blocks or occluders inside it are in front of the body, so the body draws under them.
-func _add_whisker() -> void:
-	var half_width: float = footprint_radius / tile_size * 0.8
-	var sweep := Vector3(0.0, whisker_reach, whisker_reach)
-	var points := PackedVector3Array()
-	for x in [-half_width, half_width]:
-		for y in [WHISKER_LIFT, body_height]:
-			for z in [-half_width, half_width]:
-				var corner := Vector3(x, y, z)
-				points.append(corner)
-				points.append(corner + sweep)
-	var hull := ConvexPolygonShape3D.new()
-	hull.points = points
-	add_shape_3d(hull, Vector3.ZERO, CollisionShape25D.Role.WHISKER)
+	add_shape_3d(capsule, Vector3(0.0, capsule.height / 2.0, 0.0), "BodyShape")
 
 
 ## A NavigationAgent3D uses its parent's position, so the agent goes on a node at the feet.

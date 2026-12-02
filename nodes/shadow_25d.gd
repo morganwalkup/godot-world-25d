@@ -46,6 +46,13 @@ const SHAPE_NAME := "ShadowShapeCast"
 		debug_color = value
 		if debug_ray and _debug_layer: _debug_layer.queue_redraw()
 
+
+## Not shown. The debug draw stays off. The shadow size and pivot stay visible.
+func _validate_property(property: Dictionary) -> void:
+	if String(property.name) in ["Debug", "debug_ray", "debug_color"]:
+		property.usage &= ~PROPERTY_USAGE_EDITOR
+
+
 ## The 2.5D ancestor that casts the shadow, or null. Read-only.
 var parent_25d: CollisionObject25D
 ## The ShapeCast3D under the core of parent_25d. Read-only.
@@ -144,7 +151,7 @@ func _update_shadow_projection() -> void:
 	else:
 		var t := (distance - fade_start_distance) / maxf(max_distance - fade_start_distance, 0.001)
 		modulate.a = lerpf(shadow_opacity, 0.0, clampf(t, 0.0, 1.0))
-	var floor_z := int(snappedf(floor_y, 0.01) + 1.0) * parent_25d.z_step
+	var floor_z := int(snappedf(floor_y, 0.01) * CollisionObject25D.Z_STEP) + 1
 	var new_z := mini(floor_z, parent_25d.z_index - 1)
 	if z_index != new_z: z_index = new_z
 

@@ -34,6 +34,17 @@ const BODY_CLEARANCE: float = 0.15
 		if core: (core as PhysicsBody3D).axis_lock_angular_z = value
 
 
+## Not shown. Axis locks stay off.
+func _validate_property(property: Dictionary) -> void:
+	super._validate_property(property)
+	if String(property.name) in [
+		"Axis Lock",
+		"axis_lock_linear_x", "axis_lock_linear_y", "axis_lock_linear_z",
+		"axis_lock_angular_x", "axis_lock_angular_y", "axis_lock_angular_z",
+	]:
+		property.usage &= ~PROPERTY_USAGE_EDITOR
+
+
 ## Moves the body along `motion` (ground px) and `motion_height` (blocks), and stops at the first
 ## collision. Returns the collision, or null.
 func move_and_collide(motion: Vector2, test_only: bool = false, safe_margin: float = 0.08, recovery_as_collision: bool = false, motion_height: float = 0.0) -> KinematicCollision25D:

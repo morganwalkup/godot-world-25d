@@ -6,15 +6,6 @@ class_name CollisionShape25D extends Node2D
 ##
 ## Not mirrored: one_way_collision, one_way_collision_margin. `shape` is a Shape3D.
 
-enum Role {
-	## A collision shape of the core.
-	COLLISION,
-	## A shape of the draw-order whisker (see CollisionObject25D.whisker).
-	WHISKER,
-	## A shape of the occluder body: other nodes behind it draw under the parent.
-	OCCLUDER,
-}
-
 @export var shape: Shape3D:
 	set(value):
 		shape = value
@@ -30,13 +21,18 @@ enum Role {
 		offset_3d = value
 		_sync_shape()
 		queue_redraw()
-@export var role: Role = Role.COLLISION
 @export var debug_color: Color = Color(0.0, 0.6, 0.7, 0.42):
 	set(value):
 		debug_color = value
 		queue_redraw()
 
 var _shape_3d: CollisionShape3D
+
+
+## Not shown. The debug tint stays at its default. Shape and offset stay visible.
+func _validate_property(property: Dictionary) -> void:
+	if String(property.name) == "debug_color":
+		property.usage &= ~PROPERTY_USAGE_EDITOR
 
 
 func _ready() -> void:
@@ -63,7 +59,7 @@ func attach() -> void:
 	var parent := get_parent() as CollisionObject25D
 	if not parent or CollisionObject25D.is_placeholder(parent) or not parent.core or not shape: return
 	if _shape_3d and is_instance_valid(_shape_3d): return
-	_shape_3d = parent.add_shape_3d(shape, _local_position(parent), role, name)
+	_shape_3d = parent.add_shape_3d(shape, _local_position(parent), name)
 	_shape_3d.disabled = disabled
 	if Engine.is_editor_hint(): _shape_3d.owner = null
 

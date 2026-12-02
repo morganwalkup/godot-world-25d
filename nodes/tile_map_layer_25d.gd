@@ -3,8 +3,9 @@
 class_name TileMapLayer25D extends TileMapLayer
 ## A TileMapLayer that also builds 3D collision: GridMap blocks from the "Item" custom data, and
 ## (with extrude_physics) 3D walls from the 2D physics polygons. The whole native TileMapLayer API
-## stays the same. The height level is z_index / z_step, unless level_from_z_index is off.
+## stays the same. The height level is z_index / 10, unless level_from_z_index is off.
 ## Then it is "level", and z_index only sets the draw order.
+## GridMap cells are 1×1×1 blocks on the layer origin. Extruded walls are 1 block tall.
 ##
 ## A collision with the GridMap or the extrusion maps to this node through
 ## CollisionObject25D.from_3d(), so gameplay code can test `collider is TileMapLayer25D`.
@@ -19,6 +20,13 @@ var grid_map : GridMap
 var extrusion : StaticBody3D
 var _dirty := true
 var _built_level := 0
+
+## Draw-order gap between height levels. The level is z_index / Z_STEP.
+const Z_STEP: int = 10
+## Size of one GridMap cell, in blocks. X is east, Y is up, and Z is south.
+const CELL_SIZE: Vector3 = Vector3(1, 1, 1)
+## Height of each extruded wall above the floor at the layer's level, in blocks.
+const WALL_HEIGHT: float = 1.0
 
 #region TileMapLayer25D Exports
 
@@ -45,14 +53,7 @@ var _built_level := 0
 		visible_3d = value
 
 @export_group("Height")
-## Draw-order gap between height levels. With level_from_z_index on, the level is
-## z_index / z_step (integer division). A step of 0 forces level 0.
-## With the default 10, z_index 0, 10, and 20 are levels 0, 1, and 2.
-@export var z_step : int = 10:
-	set(step):
-		z_step = step
-		_dirty = true
-## If on, the level is z_index / z_step, and z_index also sets the 2D draw order.
+## If on, the level is z_index / 10, and z_index also sets the 2D draw order.
 ## If off, level sets the height, z_index only sets the draw order, and level shows in the inspector.
 @export var level_from_z_index: bool = true:
 	set(value):
@@ -68,38 +69,15 @@ var _built_level := 0
 		level = value
 		_dirty = true
 
-@export_group("Cell")
-## Size of one GridMap cell, in blocks (GridMap.cell_size). X is east, Y is up, and Z is south.
-## This scales the blocks. The 2D tile size stays the same, and the wall polygons stay one tile wide.
-@export_custom(PROPERTY_HINT_NONE, "suffix:blocks") var cell_size_3d: Vector3 = Vector3(1, 1, 1):
-	set(v_3):
-		if grid_map: grid_map.cell_size = v_3
-		cell_size_3d = v_3
-## Shift of the GridMap and the extruded walls from the 2D layer, in blocks.
-## The default (0, 0, -0.5) is the upstream plugin value.
-## (0, 0, 0) puts each block's top face on the tile drawn in 2D.
-@export_custom(PROPERTY_HINT_NONE, "suffix:blocks") var cell_offset: Vector3 = Vector3(0, 0, -0.5):
-	set(v_3):
-		cell_offset = v_3
-		_sync_origin()
-
 @export_group("Extrusion")
 ## Builds a 3D wall from every 2D physics polygon of every used tile, on this layer's level.
 ## Tile flip and transpose apply. A polygon with fewer than 3 points is skipped.
-## A wall_height of 0 or less builds no walls.
+## Each wall is 1 block tall.
 @export var extrude_physics: bool = false:
 	set(value):
 		extrude_physics = value
 		_dirty = true
-## Height of each extruded wall above the floor at level, in blocks.
-## A body can stand on the top of the wall.
-@export_custom(PROPERTY_HINT_NONE, "suffix:blocks") var wall_height: float = 1.0:
-	set(value):
-		wall_height = value
-		_dirty = true
 ## 3D collision layer of the walls. 0 uses collision_layer, the same layer as the blocks.
-## Put the walls on their own layer to keep them out of the whisker mask of 2.5D bodies.
-## A wall outside that mask does not change draw order.
 @export_flags_3d_physics var extrusion_layer: int = 0:
 	set(value):
 		extrusion_layer = value
@@ -147,8 +125,14 @@ var _built_level := 0
 
 #endregion
 
+## Not shown. Level stays z_index / 10. The grid is not rotated, scaled, or nav-baked on its own.
 func _validate_property(property: Dictionary) -> void:
-	if property.name == "level" and level_from_z_index: property.usage &= ~PROPERTY_USAGE_EDITOR
+	if String(property.name) in [
+		"physics_material", "visible_3d", "level_from_z_index", "level",
+		"Navigation", "bake_navigation",
+		"Transform", "rotation_3d", "scale_3d",
+	]:
+		property.usage &= ~PROPERTY_USAGE_EDITOR
 
 func _ready() -> void:
 	if not tile_set:
@@ -163,7 +147,7 @@ func _ready() -> void:
 	
 	grid_map.mesh_library = mesh_library
 	grid_map.physics_material = physics_material
-	grid_map.cell_size = cell_size_3d
+	grid_map.cell_size = CELL_SIZE
 	grid_map.collision_layer = collision_layer
 	grid_map.collision_mask = collision_mask
 	grid_map.set_meta(CollisionObject25D.OWNER_META, self)
@@ -203,7 +187,7 @@ func get_extrusion() -> StaticBody3D:
 
 ## Returns the height level of this layer.
 func get_level() -> int:
-	if level_from_z_index: return z_index / z_step if z_step != 0 else 0
+	if level_from_z_index: return z_index / Z_STEP
 	return level
 
 func _mark_dirty() -> void:
@@ -216,7 +200,7 @@ func _update_cells(_coords: Array[Vector2i], _forced_cleanup: bool) -> void:
 
 func _sync_origin() -> void:
 	if not tile_set: return
-	var origin := TileMapBuilder25D.origin_3d(self, tile_set.tile_size, cell_offset)
+	var origin := TileMapBuilder25D.origin_3d(self, tile_set.tile_size)
 	# A write to Node3D.position always notifies, so the editor would redraw every frame.
 	if grid_map and not grid_map.position.is_equal_approx(origin): grid_map.position = origin
 	if extrusion and not extrusion.position.is_equal_approx(origin): extrusion.position = origin
@@ -228,4 +212,4 @@ func update_grid_map() -> void:
 	if extrusion: TileMapBuilder25D.clear_extrusion(extrusion)
 	_built_level = get_level()
 	TileMapBuilder25D.fill_grid_map(grid_map, self, _built_level, mesh_library)
-	if extrude_physics and extrusion: TileMapBuilder25D.fill_extrusion(extrusion, self, _built_level, wall_height)
+	if extrude_physics and extrusion: TileMapBuilder25D.fill_extrusion(extrusion, self, _built_level, WALL_HEIGHT)

@@ -81,10 +81,10 @@ One rule applies to every 2.5D node. 1 block = 1 tile = `tile_size` px (16 by de
 | `position`, `global_position` | px | Where the node draws: x = X, y = Z − height. |
 | Ground position (`get_ground_position()`) | px | The point on the ground plane under the feet: (X, Z). |
 | `height` | blocks | The 3D Y of the feet. The `core` origin is at the feet. |
-| `velocity`, `linear_velocity`, `constant_linear_velocity` | px/s | On the ground plane: x = east, y = south. Not the drawn screen velocity. |
+| `velocity`, `linear_velocity`, `constant_linear_velocity` | px/s | On the ground plane: x = east, y = south. On a floor, descending draws at this speed. A climb draws at 70% speed. |
 | `vertical_velocity`, `constant_vertical_velocity` | blocks/s | Up is positive. |
 | `safe_margin`, `floor_snap_length`, `footprint_size`, `footprint_radius`, `cast_radius` | px | Converted to blocks for the core. |
-| `body_height`, `wall_height`, `occluder_height`, `area_height`, `whisker_reach`, `max_distance` | blocks | Heights and vertical reaches. |
+| `body_height`, `wall_height`, `area_height`, `max_distance` | blocks | Heights and vertical reaches. |
 | `collision_layer`, `collision_mask` | 3D layer bits | Forwarded to the core. |
 
 A write to `position` or `global_position` at runtime moves the core there and keeps the height, as a write moves a built-in body. Use `teleport(position, height)` to set a height as well.
@@ -95,7 +95,7 @@ A write to `position` or `global_position` at runtime moves the core there and k
 
 | # | Difference | Reason | What to use |
 |---|---|---|---|
-| B1 | `velocity` is on the ground plane, not the drawn screen velocity. | The world has height. On a north ramp the drawn y changes more than the ground y. | Read `get_ground_position()` for ground motion. |
+| B1 | `velocity` is px/s on the ground plane. Descending draws at that speed. A climb draws at 70% speed. | Drawn y is Z − height, so a north/south ramp would draw faster. The 3D step is scaled to cancel that, then a climb is multiplied by 0.7. A south-rising ramp still cancels on screen and stays put. | `floor_constant_speed` (on by default). Off restores the downhill speedup. `get_ground_position()` is the ground motion. |
 | B2 | Height is separate. | 2D has no third axis. | `height`, `vertical_velocity`, `jump()`. |
 | B3 | Gravity acts on `vertical_velocity`, not on `velocity.y`. | Same reason as B2. | `use_gravity` (off by default, as on the built-in), `gravity_3d`, `apply_gravity(delta)`. |
 | B4 | Normals, collisions, and `get_gravity()` are projected or 3D. | 2D types cannot hold them. | `KinematicCollision25D`, `Vector3` returns, and the `_3d` variants. |
@@ -125,9 +125,9 @@ A write to `position` or `global_position` at runtime moves the core there and k
 
 ### Bodies
 
-- `CharacterBody25D` builds a capsule from `footprint_radius` and `body_height` when it has no `CollisionShape25D` child. It builds a whisker (the draw-order area) when `whisker_reach` is above 0.
+- `CharacterBody25D` builds a capsule from `footprint_radius` and `body_height` when it has no `CollisionShape25D` child.
 - `CharacterBody25D` bodies do not push each other: a body with a small `safe_margin` is a solid wall to another body. To push, call `push_slide_colliders(push_speed, layer_mask)` after `move_and_slide()`. It calls `push(motion)` on each `CharacterBody25D` that the move ran into, if that body is on `layer_mask`, at the same level, and the requested velocity points into it. `push()` slides the body along walls and ramps, does nothing in the air, and undoes a move that leaves no floor under the body (a ledge).
-- `StaticBody25D` builds a box from `footprint_size` and `wall_height` when it has no `CollisionShape25D` child. With `occluder_height` above 0, it also builds an occluder box. `navigation_obstacle` adds a `NavigationObstacle3D`. `get_navigation_footprint()` gives the box that `NavigationRegion25D` bakes. The static `StaticBody25D.navigation_footprint_of(body)` gives the same box and also works on a placeholder (see [Scripts without @tool](#scripts-without-tool)).
+- `StaticBody25D` builds a box from `footprint_size` and `wall_height` when it has no `CollisionShape25D` child. `navigation_obstacle` adds a `NavigationObstacle3D`. `get_navigation_footprint()` gives the box that `NavigationRegion25D` bakes. The static `StaticBody25D.navigation_footprint_of(body)` gives the same box and also works on a placeholder (see [Scripts without @tool](#scripts-without-tool)).
 - `AnimatableBody25D` extends `StaticBody25D`. Move it with `position` (a Tween or an AnimationPlayer track), and lift it with `height`. It is never baked into the navmesh.
 - `RigidBody25D` re-emits `body_entered`, `body_exited`, `body_shape_entered`, `body_shape_exited`, and `sleeping_state_changed` with 2.5D nodes.
 - `Area25D` overlaps in 3D, so an area at another height does not overlap. Inside a 2.5D body, its stored `height` is the height above that body.
@@ -141,11 +141,11 @@ Every 2.5D class is `@tool`. A subclass script without `@tool` (for example a ga
 
 ### Shapes
 
-A `CollisionShape25D` child adds its `Shape3D` to the core of its parent. `offset_3d` is the local 3D offset in blocks from the feet. `role` puts the shape on the core (`COLLISION`), the whisker (`WHISKER`), or the occluder (`OCCLUDER`).
+A `CollisionShape25D` child adds its `Shape3D` to the core of its parent. `offset_3d` is the local 3D offset in blocks from the feet.
 
 ### Maps
 
-`TileMapLayer25D` gets its level from `z_index` / `z_step`, or from `level` when `level_from_z_index` is off. A collision with its `GridMap` or its walls maps to the layer through `CollisionObject25D.from_3d()`, so gameplay code can test `collider is TileMapLayer25D`.
+`TileMapLayer25D` gets its level from `z_index / 10`, or from `level` when `level_from_z_index` is off. Grid cells are 1×1×1 blocks on the layer origin, and extruded walls are 1 block tall. A collision with its `GridMap` or its walls maps to the layer through `CollisionObject25D.from_3d()`, so gameplay code can test `collider is TileMapLayer25D`.
 
 ### Navigation
 

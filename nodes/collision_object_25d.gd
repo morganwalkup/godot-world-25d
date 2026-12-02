@@ -16,16 +16,12 @@ class_name CollisionObject25D extends Node2D
 
 ## Bodies whose heights differ by this much or more are not on the same level (see same_level()).
 const SAME_LEVEL_TOLERANCE: float = 0.75
-## Height of the whisker bottom above the feet, in blocks. It must be more than the rise of a 45° ramp
-## across the whisker half-width, or a body on a ramp sees the ramp as an occluder and draws under it.
-const WHISKER_LIFT: float = 0.35
+## Draw-order gap between height levels. A body at height H draws at z = H * Z_STEP + 2.
+const Z_STEP: int = 10
 const OWNER_META := &"owner_25d"
 
 ## The hidden 3D node. Read-only.
 var core: CollisionObject3D
-## The draw-order area, or null. 3D bodies inside it are in front of this node, so it draws under them.
-var whisker: Area3D
-var _occluder: StaticBody3D
 var _last_synced: Vector2 = Vector2(INF, INF)
 
 ## How many pixels are 1 block.
@@ -43,10 +39,6 @@ var _last_synced: Vector2 = Vector2(INF, INF)
 	get():
 		return core.position.y if core else height
 
-## Z-step between height levels in the draw order.
-@export var z_step: int = 10
-## Height of the node in blocks, for the draw order.
-@export var z_sort_coef: float = 1.0
 ## Rounds the drawn position to whole pixels after each sync, against pixel-art jitter.
 ## The core does not move.
 @export var pixel_snap: bool = false
@@ -71,12 +63,16 @@ var _last_synced: Vector2 = Vector2(INF, INF)
 	set(value):
 		collision_priority = value
 		if core: core.collision_priority = value
-## 3D layer of the occluder body that CollisionShape25D nodes with role OCCLUDER build.
-@export_flags_3d_physics var occluder_layer: int = 1 << 1
 @export var disable_mode: CollisionObject3D.DisableMode = CollisionObject3D.DISABLE_MODE_REMOVE:
 	set(value):
 		disable_mode = value
 		if core: core.disable_mode = value
+
+
+## Not shown. pixel_snap, rotation_3d, and disable_mode stay at their defaults.
+func _validate_property(property: Dictionary) -> void:
+	if String(property.name) in ["pixel_snap", "rotation_3d", "disable_mode"]:
+		property.usage &= ~PROPERTY_USAGE_EDITOR
 
 
 func _ready() -> void:
@@ -85,7 +81,6 @@ func _ready() -> void:
 	_init_core()
 	for child: Node in get_children():
 		if child is CollisionShape25D and not is_placeholder(child): (child as CollisionShape25D).attach()
-	core.set_meta("z_index", z_index)
 	if not Engine.is_editor_hint():
 		_last_synced = _get_position_2d()
 		set_notify_transform(true)
@@ -115,7 +110,80 @@ func _process(_delta: float) -> void:
 		if not core: _init_core()
 		var position_2d := _get_position_2d()
 		if not position_2d.is_equal_approx(_project(core.position)):
-			core.position = _unproject(position_2d, core.position.y)
+			_move_to_pixel(position_2d)
+
+
+## Editor drag. The pixel is the line `_unproject` draws. The first upward floor on physics
+## layer 1 (the volume blocks) becomes the height, and `update_pos` writes the z from it.
+## A wall face is skipped. A miss keeps the current height.
+func _move_to_pixel(position_2d: Vector2) -> void:
+	var at_height := core.position.y
+	var floor_y := _floor_y_at_pixel(position_2d)
+	if not is_nan(floor_y):
+		at_height = floor_y
+	core.position = _unproject(position_2d, at_height)
+	height = at_height
+
+
+## Y of the first upward floor along the screen pixel, or NAN when the ray hits nothing.
+## Cast from a high height to a low one so the deck drawn at that pixel is the first hit.
+func _floor_y_at_pixel(position_2d: Vector2) -> float:
+	const RAY_TOP := 32.0
+	const RAY_BOTTOM := -2.0
+	const MAX_FACES := 8
+	const UP_Y := 0.01
+	const BLOCK_LAYER := 1
+	if not core or not core.is_inside_tree():
+		return NAN
+	var world := core.get_world_3d()
+	if world == null:
+		return NAN
+	var space := world.direct_space_state
+	var from := _unproject(position_2d, RAY_TOP)
+	var to := _unproject(position_2d, RAY_BOTTOM)
+	var direction := to - from
+	if direction.length_squared() < 0.0001:
+		return NAN
+	direction = direction.normalized()
+	var exclude := _placement_exclude()
+	var start := from
+	for _face in MAX_FACES:
+		var query := PhysicsRayQueryParameters3D.create(start, to, BLOCK_LAYER, exclude)
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			return NAN
+		var normal: Vector3 = hit.normal
+		var hit_pos: Vector3 = hit.position
+		if normal.y > UP_Y:
+			return snappedf(hit_pos.y, 0.01)
+		start = hit_pos + direction * 0.05
+	return NAN
+
+
+## Body RIDs to ignore. Characters sit on the block layer too, and a placement ray should
+## hit the floor rather than another sprite.
+func _placement_exclude() -> Array[RID]:
+	var exclude: Array[RID] = []
+	var tree := get_tree()
+	var root: Node = self
+	if tree:
+		if Engine.is_editor_hint() and tree.edited_scene_root:
+			root = tree.edited_scene_root
+		elif tree.current_scene:
+			root = tree.current_scene
+		else:
+			root = tree.root
+	_collect_placement_exclude(root, exclude)
+	return exclude
+
+
+func _collect_placement_exclude(node: Node, exclude: Array[RID]) -> void:
+	if node is CollisionObject25D and not is_placeholder(node):
+		var body := (node as CollisionObject25D).core
+		if body and body.get_rid().is_valid():
+			exclude.append(body.get_rid())
+	for child in node.get_children():
+		_collect_placement_exclude(child, exclude)
 
 
 #region Collision API
@@ -235,90 +303,41 @@ static func find_parent_25d(node: Node) -> CollisionObject25D:
 
 
 #region Draw order
-## Writes the 2D position from the core and sets z_index with the whisker.
+## Writes the 2D position from the core and sets z_index from the height.
 func update_pos() -> void:
 	_set_position_2d(_project(core.position))
-	var h: float = core.position.y
-	# Morgan disabled this during forest testing due to visual bugs on eastbound ramps.
-	# Look at this again if future ysorting / zindex bugs occur.
-	#var bodies: Array[Node3D] = whisker.get_overlapping_bodies() if whisker else ([] as Array[Node3D])
-	#if not bodies.is_empty():
-	#	# The lowest z of all occluders wins, so the node draws under every one of them.
-	#	var lowest := z_index_for_height(h)
-	#	for body in bodies:
-	#		if body == core: continue
-	#		var occluder_z: int
-	#		if body.has_meta("z_index"):
-	#			occluder_z = int(body.get_meta("z_index")) - 1
-	#		else:
-	#			occluder_z = int(snappedf(h + 0.5, 0.01) + 0.55) * z_step - 1
-	#		lowest = mini(lowest, occluder_z)
-	#	z_index = lowest
-	#else:
-	#	z_index = z_index_for_height(h)
-	z_index = z_index_for_height(h)
-	core.set_meta("z_index", z_index)
-	if _occluder: _occluder.set_meta("z_index", z_index)
+	z_index = z_index_for_height(core.position.y)
 
 
-## The z_index of a node that stands at a height (in blocks), with no occluder.
+## The z_index of a node that stands at a height (in blocks).
 func z_index_for_height(at_height: float) -> int:
-	return int((snappedf(at_height, 0.01) + z_sort_coef) * z_step + 2)
+	return int(snappedf(at_height, 0.01) * Z_STEP + 2)
 #endregion
 
 
 #region Shapes
-## The 3D node that holds the shapes of a CollisionShape25D role. It builds the whisker or the
-## occluder when the first shape needs it.
-func shape_parent(role: int) -> CollisionObject3D:
+## Adds a CollisionShape3D to the core, with a local position in blocks from the feet.
+func add_shape_3d(shape: Shape3D, local_position: Vector3, shape_name: String = "") -> CollisionShape3D:
 	if not core: return null
-	match role:
-		CollisionShape25D.Role.WHISKER:
-			if not whisker:
-				whisker = Area3D.new()
-				whisker.name = "Whisker"
-				whisker.collision_layer = 0
-				whisker.collision_mask = 1 | occluder_layer
-				# Keep it monitorable: physics treats a non-monitorable area as static, and then it misses static bodies.
-				whisker.monitorable = true
-				core.add_child(whisker)
-			return whisker
-		CollisionShape25D.Role.OCCLUDER:
-			if not _occluder:
-				_occluder = StaticBody3D.new()
-				_occluder.name = "Occluder"
-				_occluder.collision_layer = occluder_layer
-				_occluder.collision_mask = 0
-				_occluder.set_meta(OWNER_META, self)
-				_occluder.set_meta("z_index", z_index)
-				core.add_child(_occluder)
-			return _occluder
-	return core
-
-
-## Adds a CollisionShape3D to the node of a role, with a local position in blocks from the feet.
-func add_shape_3d(shape: Shape3D, local_position: Vector3, role: int = CollisionShape25D.Role.COLLISION, shape_name: String = "") -> CollisionShape3D:
-	var parent := shape_parent(role)
-	if not parent: return null
 	var node := CollisionShape3D.new()
 	if not shape_name.is_empty(): node.name = shape_name
 	node.shape = shape
 	node.position = local_position
-	parent.add_child(node)
+	core.add_child(node)
 	return node
 
 
 ## Adds a box that stands on the feet, with a footprint in px and a height in blocks.
-func _add_box_shape(size_px: Vector2, box_height: float, role: int = CollisionShape25D.Role.COLLISION) -> void:
+func _add_box_shape(size_px: Vector2, box_height: float) -> void:
 	var box := BoxShape3D.new()
 	box.size = Vector3(size_px.x / tile_size, box_height, size_px.y / tile_size)
-	add_shape_3d(box, Vector3(0.0, box_height / 2.0, 0.0), role)
+	add_shape_3d(box, Vector3(0.0, box_height / 2.0, 0.0))
 
 
-## True if the node has a CollisionShape25D child of a role.
-func has_shape_child(role: int = CollisionShape25D.Role.COLLISION) -> bool:
+## True if the node has a CollisionShape25D child.
+func has_shape_child() -> bool:
 	for child: Node in get_children():
-		if child is CollisionShape25D and (child as CollisionShape25D).role == role: return true
+		if child is CollisionShape25D: return true
 	return false
 #endregion
 

@@ -134,6 +134,21 @@ signal sleeping_state_changed
 		angular_damp = value
 		if core: _rigid().angular_damp = value
 
+
+## Not shown. A rigid body keeps the engine defaults. Mass and damping are not used by this game.
+func _validate_property(property: Dictionary) -> void:
+	super._validate_property(property)
+	if String(property.name) in [
+		"mass", "physics_material_override", "gravity_scale",
+		"Mass Distribution", "center_of_mass_mode", "center_of_mass", "inertia",
+		"Deactivation", "sleeping", "can_sleep", "lock_rotation", "freeze", "freeze_mode",
+		"Solver", "custom_integrator", "continuous_cd", "contact_monitor", "max_contacts_reported",
+		"Linear", "linear_velocity", "vertical_velocity", "linear_damp_mode", "linear_damp",
+		"Angular", "angular_velocity", "angular_damp_mode", "angular_damp",
+	]:
+		property.usage &= ~PROPERTY_USAGE_EDITOR
+
+
 ## The angular velocity of the core, in rad/s.
 var angular_velocity_3d: Vector3:
 	set(value):

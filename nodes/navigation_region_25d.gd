@@ -182,7 +182,7 @@ func bake_aabb() -> AABB:
 		if not rect.has_area() or not layer.tile_set:
 			continue
 		var level: int = layer.get_level()
-		var origin: Vector3 = to_local(TileMapBuilder25D.origin_3d(layer, layer.tile_set.tile_size, layer.cell_offset))
+		var origin: Vector3 = to_local(TileMapBuilder25D.origin_3d(layer, layer.tile_set.tile_size))
 		var cells := AABB(origin + Vector3(rect.position.x, bottom, rect.position.y + level), Vector3(rect.size.x, tall, rect.size.y))
 		box = cells if first else box.merge(cells)
 		first = false

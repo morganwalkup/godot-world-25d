@@ -13,6 +13,13 @@ class_name AnimatableBody25D extends StaticBody25D
 		if core: (core as AnimatableBody3D).sync_to_physics = value
 
 
+## Not shown. sync_to_physics stays on, so a moved body carries whatever stands on it.
+func _validate_property(property: Dictionary) -> void:
+	super._validate_property(property)
+	if String(property.name) == "sync_to_physics":
+		property.usage &= ~PROPERTY_USAGE_EDITOR
+
+
 func _ready() -> void:
 	super._ready()
 	process_physics_priority = 100

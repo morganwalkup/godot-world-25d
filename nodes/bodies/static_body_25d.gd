@@ -4,7 +4,6 @@ class_name StaticBody25D extends PhysicsBody25D
 ## A still body, like StaticBody2D. The core is a StaticBody3D.
 ##
 ## With no CollisionShape25D child, the node builds a box from footprint_size and wall_height.
-## With occluder_height above zero and no OCCLUDER shape child, it builds an occluder box.
 ## The node syncs the 2D position only on change (teleport, a position write, or a parent move).
 ##
 ## Not mirrored: the Vector2 constant_angular_velocity (it is a float yaw rate here).
@@ -13,11 +12,6 @@ class_name StaticBody25D extends PhysicsBody25D
 @export_custom(PROPERTY_HINT_NONE, "suffix:px") var footprint_size: Vector2 = Vector2(12.0, 8.0)
 ## Height of the built solid box, in blocks.
 @export_custom(PROPERTY_HINT_NONE, "suffix:blocks") var wall_height: float = 1.0
-## Height of the built occluder volume, in blocks. Use the height of the art (a 3-tile tree is 3).
-## Zero means no occluder. Then normal y-sort is the only draw-order rule.
-@export_custom(PROPERTY_HINT_NONE, "suffix:blocks") var occluder_height: float = 0.0
-## Size of the occluder footprint, in px. Zero means footprint_size.
-@export_custom(PROPERTY_HINT_NONE, "suffix:px") var occluder_size: Vector2 = Vector2.ZERO
 ## On for a body that can go away at runtime, for example a barrel. NavigationRegion25D does
 ## not bake it. It gets a NavigationObstacle3D, so agents with avoidance steer around it.
 @export var navigation_obstacle: bool = false
@@ -45,15 +39,19 @@ class_name StaticBody25D extends PhysicsBody25D
 var _obstacle: NavigationObstacle3D
 
 
+## Not shown. Friction and spin stay at their defaults. Platform velocity stays visible.
+func _validate_property(property: Dictionary) -> void:
+	super._validate_property(property)
+	if String(property.name) in ["physics_material_override", "constant_angular_velocity"]:
+		property.usage &= ~PROPERTY_USAGE_EDITOR
+
+
 func _ready() -> void:
 	super._ready()
 	if Engine.is_editor_hint():
 		return
-	if _has_footprint() and not has_shape_child(CollisionShape25D.Role.COLLISION):
+	if _has_footprint() and not has_shape_child():
 		_add_box_shape(footprint_size, wall_height)
-	if occluder_height > 0.0 and not has_shape_child(CollisionShape25D.Role.OCCLUDER):
-		var size: Vector2 = occluder_size if occluder_size != Vector2.ZERO else footprint_size
-		_add_box_shape(size, occluder_height, CollisionShape25D.Role.OCCLUDER)
 	if navigation_obstacle and _has_footprint():
 		_obstacle = NavigationObstacle3D.new()
 		_obstacle.name = "NavigationObstacle3D"

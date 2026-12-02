@@ -85,6 +85,20 @@ signal area_shape_exited(area_rid: RID, area: Node, area_shape_index: int, local
 		angular_damp = value
 		if core: _area().angular_damp = value
 
+
+## Not shown. Gravity and damping overrides stay off. The box size stays visible.
+func _validate_property(property: Dictionary) -> void:
+	super._validate_property(property)
+	if String(property.name) in [
+		"monitoring", "monitorable", "priority",
+		"Gravity", "gravity_space_override", "gravity_point", "gravity_point_unit_distance",
+		"gravity_point_center", "gravity_direction", "gravity",
+		"Damp", "linear_damp_space_override", "linear_damp",
+		"angular_damp_space_override", "angular_damp",
+	]:
+		property.usage &= ~PROPERTY_USAGE_EDITOR
+
+
 var _parent_body: CollisionObject25D
 var _height_above_parent: float = 0.0
 var _body_counts: Dictionary = {}
@@ -96,7 +110,7 @@ func _ready() -> void:
 	super._ready()
 	if Engine.is_editor_hint():
 		return
-	if footprint_size.x > 0.0 and footprint_size.y > 0.0 and not has_shape_child(CollisionShape25D.Role.COLLISION):
+	if footprint_size.x > 0.0 and footprint_size.y > 0.0 and not has_shape_child():
 		_add_box_shape(footprint_size, area_height)
 	_parent_body = find_parent_25d(self)
 	if _parent_body:
