@@ -335,10 +335,14 @@ func _slide(delta: float) -> bool:
 	if use_gravity: apply_gravity(delta)
 	var body := _body()
 	var before := _get_position_2d()
+	var before_3d := body.global_position
 	_requested_velocity = velocity
+	var jumping := vertical_velocity > 0.01
 	var planar := _planar_velocity_for_floor(velocity)
 	body.velocity = Vector3(planar.x / tile_size, vertical_velocity, planar.y / tile_size)
 	var collided := body.move_and_slide()
+	if not jumping:
+		_cap_drawn_step(body, before_3d, before)
 	velocity = _ground(body.velocity) * tile_size
 	vertical_velocity = body.velocity.y
 	update_pos()
@@ -347,17 +351,50 @@ func _slide(delta: float) -> bool:
 
 
 ## Ground-plane px/s to give the 3D body. With floor_constant_speed on, the slide walks the
-## horizontal length of this vector along the slope. Drawn y is Z − height, so that step is scaled
-## to keep the sprite at `wish` downhill. A climb is scaled again by 0.7.
+## horizontal length of this vector along the slope. Drawn y is Z − height, so a step that would
+## draw faster than `wish` is slowed. It is never sped up. A climb is scaled again by 0.7.
 func _planar_velocity_for_floor(wish: Vector2) -> Vector2:
 	if not floor_constant_speed or not is_on_floor() or wish.length_squared() < 0.0001:
 		return wish
 	return wish * _drawn_speed_scale(get_floor_normal_3d(), wish)
 
 
-## How much to slow a ground step. Descending draws at `wish`. Climbing multiplies by
-## CLIMB_DRAWN_SPEED, the same fraction on every slope. The 3D direction is the wish slid onto
-## the floor. A ramp that cancels on screen (drawn length 0) is left alone.
+## The sprite must not draw faster than the stick. Godot's constant-speed stretch puts the whole
+## step back along a slope after a wall slide, which flings a south-descending slope downhill.
+## Against a wall, only the part of the stick that slides along the wall is allowed.
+func _cap_drawn_step(body: CharacterBody3D, before_3d: Vector3, before_2d: Vector2) -> void:
+	if not floor_constant_speed or not body.is_on_floor():
+		return
+	var along := _requested_velocity
+	if along.length_squared() < 0.0001:
+		return
+	if body.is_on_wall():
+		var wall_2d := Vector2(body.get_wall_normal().x, body.get_wall_normal().z)
+		if wall_2d.length_squared() > 0.0001 and along.dot(wall_2d) < 0.0:
+			along = along.slide(wall_2d.normalized())
+	var limit := along.length()
+	if _is_climb(along):
+		limit *= CLIMB_DRAWN_SPEED
+	var drawn := _project(body.global_position) - before_2d
+	var max_step := limit * get_physics_process_delta_time()
+	if drawn.length() <= max_step or drawn.length() < 0.001:
+		return
+	body.global_position = before_3d + (body.global_position - before_3d) * (max_step / drawn.length())
+
+
+func _is_climb(wish: Vector2) -> bool:
+	if wish.length_squared() < 0.0001 or not is_on_floor():
+		return false
+	var normal := get_floor_normal_3d()
+	if normal.y <= 0.0:
+		return false
+	return Vector3(wish.x, 0.0, wish.y).slide(normal.normalized()).y > 0.0
+
+
+## How much to slow a ground step. Descending draws at `wish` when the slope shows that much
+## on screen, and never faster: a ramp that barely draws is left at stick speed. Climbing
+## multiplies by CLIMB_DRAWN_SPEED, the same fraction on every slope. The 3D direction is the
+## wish slid onto the floor.
 func _drawn_speed_scale(floor_normal: Vector3, wish: Vector2) -> float:
 	if floor_normal.length_squared() < 0.0001:
 		return 1.0
@@ -369,7 +406,7 @@ func _drawn_speed_scale(floor_normal: Vector3, wish: Vector2) -> float:
 	var drawn_length := Vector2(along.x, along.z - along.y).length()
 	if drawn_length < 0.001:
 		return 1.0
-	var scale := 1.0 / drawn_length
+	var scale := minf(1.0 / drawn_length, 1.0)
 	if along.y > 0.0 and normal.y > 0.0:
 		scale *= CLIMB_DRAWN_SPEED
 	return scale
