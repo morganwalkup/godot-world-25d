@@ -77,10 +77,12 @@ func _validate_property(property: Dictionary) -> void:
 
 func _ready() -> void:
 	set_y_sort_enabled(true)
-	z_index = 1
 	_init_core()
 	for child: Node in get_children():
 		if child is CollisionShape25D and not is_placeholder(child): (child as CollisionShape25D).attach()
+	# The saved z is not the draw order. Height is. A fresh scene open used to leave the
+	# serialized z (often 1) in place until the node was dragged.
+	z_index = z_index_for_height(height)
 	if not Engine.is_editor_hint():
 		_last_synced = _get_position_2d()
 		set_notify_transform(true)
@@ -111,6 +113,10 @@ func _process(_delta: float) -> void:
 		var position_2d := _get_position_2d()
 		if not position_2d.is_equal_approx(_project(core.position)):
 			_move_to_pixel(position_2d)
+		else:
+			var drawn_z := z_index_for_height(core.position.y)
+			if z_index != drawn_z:
+				z_index = drawn_z
 
 
 ## Editor drag. The pixel is the line `_unproject` draws. The first upward floor on physics
@@ -282,14 +288,29 @@ static func same_level_areas(area: Node) -> Array:
 	return result
 
 
-## Height of a node in blocks: the height of its nearest 2.5D ancestor (or itself), or 0.
+## Height of a node in blocks: the height of its nearest 2.5D ancestor (or itself).
+## A map area has no ancestor. Its z_index is the body band, the same numbers a body draws at.
 static func height_of(node: Node) -> float:
 	var curr: Node = node
 	while curr:
 		# The property, not get_height(): a placeholder (see is_placeholder()) has only properties.
 		if curr is CollisionObject25D: return (curr as CollisionObject25D).height
 		curr = curr.get_parent()
-	return 0.0
+	return _height_from_drawn_z(node)
+
+
+## A body at height H draws at z = H * Z_STEP + 2. A prompt placed on that z is at height H.
+static func _height_from_drawn_z(node: Node) -> float:
+	if node is not CanvasItem:
+		return 0.0
+	var z := 0
+	var item := node as CanvasItem
+	while item:
+		z += item.z_index
+		if not item.z_as_relative:
+			break
+		item = item.get_parent() as CanvasItem
+	return (float(z) - 2.0) / float(Z_STEP)
 
 
 ## Walks up the parent chain and returns the first 2.5D ancestor, or null.
@@ -309,9 +330,11 @@ func update_pos() -> void:
 	z_index = z_index_for_height(core.position.y)
 
 
-## The z_index of a node that stands at a height (in blocks).
+## The z_index of a node that stands at a height (in blocks). Clamped to the canvas range:
+## a body that falls with nothing under it must not spam the renderer.
 func z_index_for_height(at_height: float) -> int:
-	return int(snappedf(at_height, 0.01) * Z_STEP + 2)
+	var z := int(snappedf(at_height, 0.01) * Z_STEP + 2)
+	return clampi(z, RenderingServer.CANVAS_ITEM_Z_MIN, RenderingServer.CANVAS_ITEM_Z_MAX)
 #endregion
 
 

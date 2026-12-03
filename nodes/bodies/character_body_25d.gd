@@ -31,6 +31,7 @@ var _moved_frame: int = -1
 var _await_floor_frames: int = 0
 var _position_delta: Vector2 = Vector2.ZERO
 var _requested_velocity: Vector2 = Vector2.ZERO
+var _settling: bool = false
 
 @export var motion_mode: CharacterBody3D.MotionMode = CharacterBody3D.MOTION_MODE_GROUNDED:
 	set(value):
@@ -327,6 +328,41 @@ func teleport(position_2d: Vector2, new_height: Variant = null) -> void:
 	_await_floor_frames = AWAIT_FLOOR_FRAMES if use_gravity and h > 0.05 else 0
 	if core: _body().velocity = Vector3.ZERO
 	super.teleport(position_2d, h)
+	if not _settling:
+		settle_to_visible_floor()
+
+
+## If nothing is holding this body up, put its feet on the floor drawn at this pixel.
+## A body that already has a floor stays, including one standing under a higher roof.
+## A miss leaves the height alone: the world is not loaded yet, or the pixel is a hole.
+## Walking off a ledge does not call this, so a fall stays a fall.
+func settle_to_visible_floor() -> void:
+	if _settling or Engine.is_editor_hint() or not use_gravity:
+		return
+	if not core or not core.is_inside_tree():
+		return
+	if _floor_under_feet():
+		return
+	var floor_y := _floor_y_at_pixel(_get_position_2d())
+	if is_nan(floor_y) or absf(floor_y - height) <= 0.05:
+		return
+	_settling = true
+	teleport(_get_position_2d(), floor_y)
+	_settling = false
+
+
+## True when an upward world floor is within a snap of the feet.
+func _floor_under_feet() -> bool:
+	var body := _body()
+	var world := body.get_world_3d()
+	if world == null:
+		return false
+	var feet: Vector3 = body.global_position
+	var query := PhysicsRayQueryParameters3D.create(feet + Vector3(0.0, 0.08, 0.0), feet + Vector3(0.0, -0.35, 0.0), 1, [body.get_rid()])
+	var hit := world.direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return false
+	return (hit.normal as Vector3).y > 0.01
 
 
 func _slide(delta: float) -> bool:
