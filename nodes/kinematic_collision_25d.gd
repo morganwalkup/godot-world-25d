@@ -7,7 +7,7 @@ var _collision: KinematicCollision3D
 var _tile_size: float
 
 
-func _init(collision: KinematicCollision3D = KinematicCollision3D.new(), tile_size: float = 16.0) -> void:
+func _init(collision: KinematicCollision3D = KinematicCollision3D.new(), tile_size: float = CollisionObject25D.TILE_SIZE) -> void:
 	_collision = collision
 	_tile_size = tile_size
 

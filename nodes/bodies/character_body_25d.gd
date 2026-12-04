@@ -9,7 +9,7 @@ class_name CharacterBody25D extends PhysicsBody25D
 ## Gravity: off by default, as on CharacterBody2D. With use_gravity on, move_and_slide() applies
 ## gravity_3d to vertical_velocity, and a physics frame with no move_and_slide() call still falls.
 ##
-## Not mirrored: up_direction (up is always 3D Y; see up_direction_3d). get_floor_normal(),
+## Not mirrored: up_direction (up is always 3D Y). get_floor_normal(),
 ## get_wall_normal(), and the velocity getters return the ground-plane part; the *_3d variants
 ## return the full Vector3. get_slide_collision() returns a KinematicCollision25D.
 
@@ -33,43 +33,18 @@ var _position_delta: Vector2 = Vector2.ZERO
 var _requested_velocity: Vector2 = Vector2.ZERO
 var _settling: bool = false
 
-@export var motion_mode: CharacterBody3D.MotionMode = CharacterBody3D.MOTION_MODE_GROUNDED:
-	set(value):
-		motion_mode = value
-		if core: _body().motion_mode = value
-## Up is 3D Y. Change it only for a body that walks on walls or ceilings.
-@export var up_direction_3d: Vector3 = Vector3.UP:
-	set(value):
-		up_direction_3d = value
-		if core: _body().up_direction = value
-@export var slide_on_ceiling: bool = true:
-	set(value):
-		slide_on_ceiling = value
-		if core: _body().slide_on_ceiling = value
 @export_range(1, 64) var max_slides: int = 4:
 	set(value):
 		max_slides = value
 		if core: _body().max_slides = value
-@export_range(0, 180, 0.1, "radians_as_degrees") var wall_min_slide_angle: float = deg_to_rad(15.0):
-	set(value):
-		wall_min_slide_angle = value
-		if core: _body().wall_min_slide_angle = value
 
 @export_group("Floor")
-@export var floor_stop_on_slope: bool = true:
-	set(value):
-		floor_stop_on_slope = value
-		if core: _body().floor_stop_on_slope = value
 ## On, downhill draws at `velocity`, and a climb draws at 70% speed.
 ## Off leaves Godot's downhill speedup.
 @export var floor_constant_speed: bool = true:
 	set(value):
 		floor_constant_speed = value
 		if core: _body().floor_constant_speed = value
-@export var floor_block_on_wall: bool = true:
-	set(value):
-		floor_block_on_wall = value
-		if core: _body().floor_block_on_wall = value
 @export_range(0, 180, 0.1, "radians_as_degrees") var floor_max_angle: float = deg_to_rad(45.0):
 	set(value):
 		floor_max_angle = value
@@ -77,7 +52,7 @@ var _settling: bool = false
 @export_range(0, 32, 0.1, "or_greater", "suffix:px") var floor_snap_length: float = 1.0:
 	set(value):
 		floor_snap_length = value
-		if core: _body().floor_snap_length = value / tile_size
+		if core: _body().floor_snap_length = value / TILE_SIZE
 
 @export_group("Moving Platform")
 @export var platform_on_leave: CharacterBody3D.PlatformOnLeave = CharacterBody3D.PLATFORM_ON_LEAVE_ADD_VELOCITY:
@@ -97,7 +72,7 @@ var _settling: bool = false
 @export_range(0.001, 256, 0.001, "suffix:px") var safe_margin: float = 0.08:
 	set(value):
 		safe_margin = value
-		if core: _body().safe_margin = value / tile_size
+		if core: _body().safe_margin = value / TILE_SIZE
 
 @export_group("Gravity")
 ## If on, move_and_slide() applies gravity, and a frame with no move_and_slide() still falls.
@@ -113,12 +88,10 @@ var _settling: bool = false
 @export_custom(PROPERTY_HINT_NONE, "suffix:blocks") var body_height: float = 1.0
 
 
-## Not shown. Grounded motion, the floor flags, and the platform filters stay at their defaults.
+## Not shown until a map has a moving platform.
 func _validate_property(property: Dictionary) -> void:
 	super._validate_property(property)
 	if String(property.name) in [
-		"motion_mode", "up_direction_3d", "slide_on_ceiling", "wall_min_slide_angle",
-		"floor_stop_on_slope", "floor_block_on_wall",
 		"Moving Platform", "platform_on_leave", "platform_floor_layers", "platform_wall_layers",
 	]:
 		property.usage &= ~PROPERTY_USAGE_EDITOR
@@ -222,7 +195,7 @@ func get_wall_normal_3d() -> Vector3:
 
 ## The velocity of the last move after the slides, in ground px/s.
 func get_real_velocity() -> Vector2:
-	return _ground(_body().get_real_velocity()) * tile_size
+	return _ground(_body().get_real_velocity()) * TILE_SIZE
 
 
 func get_real_velocity_3d() -> Vector3:
@@ -230,7 +203,7 @@ func get_real_velocity_3d() -> Vector3:
 
 
 func get_platform_velocity() -> Vector2:
-	return _ground(_body().get_platform_velocity()) * tile_size
+	return _ground(_body().get_platform_velocity()) * TILE_SIZE
 
 
 func get_platform_velocity_3d() -> Vector3:
@@ -239,7 +212,7 @@ func get_platform_velocity_3d() -> Vector3:
 
 ## The motion of the last move, in ground px.
 func get_last_motion() -> Vector2:
-	return _ground(_body().get_last_motion()) * tile_size
+	return _ground(_body().get_last_motion()) * TILE_SIZE
 
 
 func get_last_motion_3d() -> Vector3:
@@ -257,12 +230,12 @@ func get_slide_collision_count() -> int:
 
 func get_slide_collision(slide_idx: int) -> KinematicCollision25D:
 	var hit := _body().get_slide_collision(slide_idx)
-	return KinematicCollision25D.new(hit, tile_size) if hit else null
+	return KinematicCollision25D.new(hit, TILE_SIZE) if hit else null
 
 
 func get_last_slide_collision() -> KinematicCollision25D:
 	var hit := _body().get_last_slide_collision()
-	return KinematicCollision25D.new(hit, tile_size) if hit else null
+	return KinematicCollision25D.new(hit, TILE_SIZE) if hit else null
 #endregion
 
 
@@ -279,13 +252,13 @@ func push(motion: Vector2) -> Vector2:
 	var saved_velocity := body.velocity
 	# A move_and_collide() along the floor stops at once when safe_margin is small, so slide instead.
 	var planar := _planar_velocity_for_floor(motion / get_physics_process_delta_time())
-	body.velocity = Vector3(planar.x, 0.0, planar.y) / tile_size
+	body.velocity = Vector3(planar.x, 0.0, planar.y) / TILE_SIZE
 	body.move_and_slide()
 	body.velocity = saved_velocity
 	if not _has_floor_below():
 		body.global_transform = start
 	update_pos()
-	return _ground(body.global_position - start.origin) * tile_size
+	return _ground(body.global_position - start.origin) * TILE_SIZE
 
 
 ## Pushes the CharacterBody25D bodies that the last move_and_slide() ran into, with push().
@@ -375,11 +348,11 @@ func _slide(delta: float) -> bool:
 	_requested_velocity = velocity
 	var jumping := vertical_velocity > 0.01
 	var planar := _planar_velocity_for_floor(velocity)
-	body.velocity = Vector3(planar.x / tile_size, vertical_velocity, planar.y / tile_size)
+	body.velocity = Vector3(planar.x / TILE_SIZE, vertical_velocity, planar.y / TILE_SIZE)
 	var collided := body.move_and_slide()
 	if not jumping:
 		_cap_drawn_step(body, before_3d, before)
-	velocity = _ground(body.velocity) * tile_size
+	velocity = _ground(body.velocity) * TILE_SIZE
 	vertical_velocity = body.velocity.y
 	update_pos()
 	_position_delta = _get_position_2d() - before
@@ -467,7 +440,7 @@ func _has_floor_below() -> bool:
 ## so a 1-block body fits under a deck that is 1 block above its floor.
 func _add_body_shape() -> void:
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = footprint_radius / tile_size
+	capsule.radius = footprint_radius / TILE_SIZE
 	capsule.height = maxf(body_height - BODY_CLEARANCE, capsule.radius * 2.0)
 	add_shape_3d(capsule, Vector3(0.0, capsule.height / 2.0, 0.0), "BodyShape")
 
@@ -487,18 +460,12 @@ func _attach_navigation_agent() -> void:
 func _create_core() -> CollisionObject3D:
 	var body := CharacterBody3D.new()
 	body.name = "CharacterBody3D"
-	body.motion_mode = motion_mode
-	body.up_direction = up_direction_3d
-	body.slide_on_ceiling = slide_on_ceiling
 	body.max_slides = max_slides
-	body.wall_min_slide_angle = wall_min_slide_angle
-	body.floor_stop_on_slope = floor_stop_on_slope
 	body.floor_constant_speed = floor_constant_speed
-	body.floor_block_on_wall = floor_block_on_wall
 	body.floor_max_angle = floor_max_angle
-	body.floor_snap_length = floor_snap_length / tile_size
+	body.floor_snap_length = floor_snap_length / TILE_SIZE
 	body.platform_on_leave = platform_on_leave
 	body.platform_floor_layers = platform_floor_layers
 	body.platform_wall_layers = platform_wall_layers
-	body.safe_margin = safe_margin / tile_size
+	body.safe_margin = safe_margin / TILE_SIZE
 	return body

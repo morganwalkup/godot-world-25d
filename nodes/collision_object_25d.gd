@@ -2,7 +2,7 @@
 @icon("res://addons/world_25d/icons/node_25d.svg")
 class_name CollisionObject25D extends Node2D
 ## Base of every 2.5D body and area. The API is like CollisionObject2D, but a hidden 3D node
-## (`core`) does the physics. 1 block = 1 tile = `tile_size` px.
+## (`core`) does the physics. 1 block = 1 tile = 16 px.
 ##
 ## Units (the same for every 2.5D class):
 ## - `position` / `global_position`: px, where the node draws. x = X, y = Z - height (in tiles).
@@ -18,16 +18,13 @@ class_name CollisionObject25D extends Node2D
 const SAME_LEVEL_TOLERANCE: float = 0.75
 ## Draw-order gap between height levels. A body at height H draws at z = H * Z_STEP + 2.
 const Z_STEP: int = 10
+## How many pixels are 1 block.
+const TILE_SIZE: int = 16
 const OWNER_META := &"owner_25d"
 
 ## The hidden 3D node. Read-only.
 var core: CollisionObject3D
 var _last_synced: Vector2 = Vector2(INF, INF)
-
-## How many pixels are 1 block.
-@export var tile_size: int = 16:
-	set(size):
-		if size > 0: tile_size = size
 
 ## Height of the feet above the ground, in blocks. Setting it keeps the ground position.
 @export_custom(PROPERTY_HINT_NONE, "suffix:blocks") var height: float = 0.0:
@@ -42,11 +39,6 @@ var _last_synced: Vector2 = Vector2(INF, INF)
 ## Rounds the drawn position to whole pixels after each sync, against pixel-art jitter.
 ## The core does not move.
 @export var pixel_snap: bool = false
-## Rotation of the core, in radians. 2D rotation does not affect the core.
-@export_custom(PROPERTY_HINT_RANGE, "-360,360,0.1,or_less,or_greater,radians") var rotation_3d: Vector3 = Vector3.ZERO:
-	set(value):
-		rotation_3d = value
-		if core: core.rotation = value
 
 @export_group("Collision")
 ## 3D layers of the core.
@@ -59,19 +51,11 @@ var _last_synced: Vector2 = Vector2(INF, INF)
 	set(value):
 		collision_mask = value
 		if core: core.collision_mask = value
-@export var collision_priority: float = 1.0:
-	set(value):
-		collision_priority = value
-		if core: core.collision_priority = value
-@export var disable_mode: CollisionObject3D.DisableMode = CollisionObject3D.DISABLE_MODE_REMOVE:
-	set(value):
-		disable_mode = value
-		if core: core.disable_mode = value
 
 
-## Not shown. pixel_snap, rotation_3d, and disable_mode stay at their defaults.
+## Not shown. pixel_snap stays off except while the player walks.
 func _validate_property(property: Dictionary) -> void:
-	if String(property.name) in ["pixel_snap", "rotation_3d", "disable_mode"]:
+	if String(property.name) == "pixel_snap":
 		property.usage &= ~PROPERTY_USAGE_EDITOR
 
 
@@ -249,14 +233,14 @@ func set_height(value: float) -> void:
 
 ## Position of the feet on the ground plane, in px. It ignores the height.
 func get_ground_position() -> Vector2:
-	if not core: return _get_position_2d() + Vector2(0.0, height * tile_size)
-	return Vector2(core.position.x, core.position.z) * tile_size
+	if not core: return _get_position_2d() + Vector2(0.0, height * TILE_SIZE)
+	return Vector2(core.position.x, core.position.z) * TILE_SIZE
 
 
 ## Position of the feet in 3D, in blocks.
 func get_ground_position_3d() -> Vector3:
 	if not core:
-		var ground := get_ground_position() / tile_size
+		var ground := get_ground_position() / TILE_SIZE
 		return Vector3(ground.x, height, ground.y)
 	return core.global_position
 
@@ -353,7 +337,7 @@ func add_shape_3d(shape: Shape3D, local_position: Vector3, shape_name: String = 
 ## Adds a box that stands on the feet, with a footprint in px and a height in blocks.
 func _add_box_shape(size_px: Vector2, box_height: float) -> void:
 	var box := BoxShape3D.new()
-	box.size = Vector3(size_px.x / tile_size, box_height, size_px.y / tile_size)
+	box.size = Vector3(size_px.x / TILE_SIZE, box_height, size_px.y / TILE_SIZE)
 	add_shape_3d(box, Vector3(0.0, box_height / 2.0, 0.0))
 
 
@@ -376,11 +360,8 @@ func _init_core() -> void:
 	var position_2d := _get_position_2d()
 	core = _create_core()
 	core.set_meta(OWNER_META, self)
-	core.disable_mode = disable_mode
 	core.collision_layer = collision_layer
 	core.collision_mask = collision_mask
-	core.collision_priority = collision_priority
-	core.rotation = rotation_3d
 	# Before add_child: an AnimatableBody3D with sync_to_physics reverts a later write until the physics step.
 	core.position = _unproject(position_2d, start_height)
 	add_child(core)
@@ -389,12 +370,12 @@ func _init_core() -> void:
 
 ## The drawn 2D position of a 3D point, in px.
 func _project(point: Vector3) -> Vector2:
-	return Vector2(point.x, point.z - point.y) * tile_size
+	return Vector2(point.x, point.z - point.y) * TILE_SIZE
 
 
 ## The 3D point, in blocks, at a height that draws at a 2D position. The inverse of _project().
 func _unproject(position_2d: Vector2, at_height: float) -> Vector3:
-	return Vector3(position_2d.x / tile_size, at_height, position_2d.y / tile_size + at_height)
+	return Vector3(position_2d.x / TILE_SIZE, at_height, position_2d.y / TILE_SIZE + at_height)
 
 
 ## The 2.5D owners of 3D bodies or areas (see from_3d()), one entry for each owner.

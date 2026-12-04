@@ -27,8 +27,6 @@ const POLL_SECONDS: float = 2.0
 ## Highest floor level that the bake reads. The bake area ends 1 block above it, so an agent on
 ## that floor has head room.
 @export var max_level: int = 8
-## How many pixels are 1 block.
-@export var tile_size: int = 16
 
 @export_group("Bake")
 ## 3D layers of the static colliders that the bake reads.
@@ -218,7 +216,7 @@ func _sync_origin() -> void:
 	var parent := get_parent() as Node2D
 	if not parent or not is_inside_tree():
 		return
-	var origin := Vector3(parent.global_position.x / tile_size, 0.0, parent.global_position.y / tile_size)
+	var origin := Vector3(parent.global_position.x / CollisionObject25D.TILE_SIZE, 0.0, parent.global_position.y / CollisionObject25D.TILE_SIZE)
 	if position.is_equal_approx(origin):
 		return
 	position = origin

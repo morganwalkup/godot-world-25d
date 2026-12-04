@@ -37,7 +37,6 @@ Each 2.5D node has the API of the Godot built-in 2D node with the same role. Cod
 
 Other nodes:
 
-- `Root25D` — a root node that turns y-sort on.
 - `Shadow25D` — a drop shadow for its nearest 2.5D ancestor. A `ShapeCast3D` under the core finds the floor below. `cast_radius` is in px. `max_distance` and `fade_start_distance` are heights, in blocks.
 - `KinematicCollision25D` — the collision result of `move_and_collide()` and `get_slide_collision()`.
 - Example scenes in `examples/` that use the body nodes, `TileMapLayer25D`, and `CollisionShape25D`.
@@ -74,7 +73,7 @@ func _physics_process(_delta: float) -> void:
 
 ## Units and coordinates
 
-One rule applies to every 2.5D node. 1 block = 1 tile = `tile_size` px (16 by default).
+One rule applies to every 2.5D node. 1 block = 1 tile = 16 px.
 
 | Value | Unit | Meaning |
 |---|---|---|
@@ -101,7 +100,7 @@ A write to `position` or `global_position` at runtime moves the core there and k
 | B4 | Normals, collisions, and `get_gravity()` are projected or 3D. | 2D types cannot hold them. | `KinematicCollision25D`, `Vector3` returns, and the `_3d` variants. |
 | B5 | Some members are not defined. | No meaning or no 3D counterpart. | See [Not mirrored](#not-mirrored). |
 | B6 | `Area2D` and 2.5D nodes do not detect each other. | 2.5D nodes are 3D. | `Area25D`, or an `Area2D` with `CollisionObject25D.same_level_areas()`. |
-| B7 | 2D `rotation` and `scale` do not turn or scale the 3D shapes. | `Node2D` owns these members. | `rotation_3d`, and the shape size. |
+| B7 | 2D `rotation` and `scale` do not turn or scale the 3D shapes. | `Node2D` owns these members. | The shape size. |
 | B8 | There is no `get_rid()`. | A 3D RID passed to `PhysicsServer2D` fails silently. | `get_rid_3d()`. |
 | B9 | Planar lengths convert px to blocks. | The core works in blocks. | The inspector shows `px` and `blocks` suffixes. |
 | B10 | Navigation is 3D. | The navmesh is 3D. | `NavigationAgent3D` on a "Feet" node under the core, and `NavigationRegion25D`. |
@@ -112,7 +111,7 @@ A write to `position` or `global_position` at runtime moves the core there and k
 | Class | Members that are not defined |
 |---|---|
 | `CollisionObject25D` | `input_pickable`, `input_event`, `mouse_entered/exited`, `mouse_shape_entered/exited`, `get_rid()`, the shape-owner API (use `CollisionShape25D` children). |
-| `CharacterBody25D` | `up_direction` (up is always 3D Y; `up_direction_3d` exists for rare cases). |
+| `CharacterBody25D` | `up_direction` (up is always 3D Y). |
 | `StaticBody25D` | A `Vector2` `constant_angular_velocity` (it is a float yaw rate). |
 | `RigidBody25D` | `_integrate_forces(state)` (define `_integrate_forces_3d(state)` instead), a `Vector2` `center_of_mass` (it is a `Vector3` in blocks). |
 | `Area25D` | `audio_bus_override`, `audio_bus_name` (an `Area3D` changes only 3D audio). The shape signal RIDs are 3D. |
@@ -145,7 +144,7 @@ A `CollisionShape25D` child adds its `Shape3D` to the core of its parent. `offse
 
 ### Maps
 
-`TileMapLayer25D` gets its level from `z_index / 10`, or from `level` when `level_from_z_index` is off. Grid cells are 1×1×1 blocks on the layer origin, and extruded walls are 1 block tall. A collision with its `GridMap` or its walls maps to the layer through `CollisionObject25D.from_3d()`, so gameplay code can test `collider is TileMapLayer25D`.
+`TileMapLayer25D` gets its level from `z_index / 10`. Grid cells are 1×1×1 blocks on the layer origin, and extruded walls are 1 block tall. A collision with its `GridMap` or its walls maps to the layer through `CollisionObject25D.from_3d()`, so gameplay code can test `collider is TileMapLayer25D`.
 
 ### Navigation
 

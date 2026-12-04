@@ -1,6 +1,5 @@
 [gd_scene format=4 uid="uid://ckqo7xx5ntlpq"]
 
-[ext_resource type="Script" uid="uid://b7kwquhi1movj" path="res://addons/world_25d/nodes/root_25d.gd" id="1_wmyp6"]
 [ext_resource type="Texture2D" uid="uid://c6u4mv2ecvtel" path="res://addons/world_25d/examples/assets/tileset.png" id="2_8clr1"]
 [ext_resource type="Script" uid="uid://th1q6bteyw03" path="res://addons/world_25d/nodes/tile_map_layer_25d.gd" id="2_pjyox"]
 [ext_resource type="MeshLibrary" uid="uid://rm1kdg06ylaf" path="res://addons/world_25d/examples/mesh/tiles_mesh.tres" id="4_7cn0y"]
@@ -66,7 +65,6 @@ sources/0 = SubResource("TileSetAtlasSource_7cn0y")
 
 [node name="Example" type="Node2D" unique_id=550771982]
 y_sort_enabled = true
-script = ExtResource("1_wmyp6")
 
 [node name="Map" type="Node2D" parent="." unique_id=784510017]
 y_sort_enabled = true

@@ -141,7 +141,7 @@ func _update_shadow_projection() -> void:
 		hit_floor = false
 
 	# The position and z_index setters always call the RenderingServer, so the editor would redraw every frame.
-	var new_position := Vector2(pivot_offset.x, (core_y - floor_y) * parent_25d.tile_size + pivot_offset.y)
+	var new_position := Vector2(pivot_offset.x, (core_y - floor_y) * CollisionObject25D.TILE_SIZE + pivot_offset.y)
 	if not position.is_equal_approx(new_position): position = new_position
 	visible = hit_floor and distance <= max_distance
 	if not visible:
@@ -179,5 +179,5 @@ func _on_debug_draw() -> void:
 
 
 func _cast_radius_blocks() -> float:
-	var tile: float = float(parent_25d.tile_size) if parent_25d else 16.0
+	var tile: float = float(CollisionObject25D.TILE_SIZE)
 	return cast_radius / tile

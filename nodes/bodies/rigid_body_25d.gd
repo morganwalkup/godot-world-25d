@@ -92,11 +92,11 @@ signal sleeping_state_changed
 		linear_velocity = value
 		if core:
 			var v := _rigid().linear_velocity
-			_rigid().linear_velocity = Vector3(value.x / tile_size, v.y, value.y / tile_size)
+			_rigid().linear_velocity = Vector3(value.x / TILE_SIZE, v.y, value.y / TILE_SIZE)
 	get():
 		if not core: return linear_velocity
 		var v := _rigid().linear_velocity
-		return Vector2(v.x, v.z) * tile_size
+		return Vector2(v.x, v.z) * TILE_SIZE
 ## In blocks/s. Up is positive.
 @export_custom(PROPERTY_HINT_NONE, "suffix:blocks/s") var vertical_velocity: float = 0.0:
 	set(value):
@@ -239,7 +239,7 @@ func apply_force_3d(force: Vector3, position_3d: Vector3 = Vector3.ZERO) -> void
 
 
 func _planar_3d(value: Vector2, vertical: float) -> Vector3:
-	return Vector3(value.x / tile_size, vertical, value.y / tile_size)
+	return Vector3(value.x / TILE_SIZE, vertical, value.y / TILE_SIZE)
 
 
 func _rigid() -> RigidBody3D:
@@ -264,7 +264,7 @@ func _create_core() -> CollisionObject3D:
 	body.continuous_cd = continuous_cd
 	body.contact_monitor = contact_monitor
 	body.max_contacts_reported = max_contacts_reported
-	body.linear_velocity = Vector3(linear_velocity.x / tile_size, vertical_velocity, linear_velocity.y / tile_size)
+	body.linear_velocity = Vector3(linear_velocity.x / TILE_SIZE, vertical_velocity, linear_velocity.y / TILE_SIZE)
 	body.linear_damp_mode = linear_damp_mode
 	body.linear_damp = linear_damp
 	body.angular_velocity = Vector3(0.0, angular_velocity, 0.0)

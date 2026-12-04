@@ -78,7 +78,7 @@ func _sync_shape() -> void:
 
 
 func _local_position(parent: CollisionObject25D) -> Vector3:
-	return Vector3(position.x / parent.tile_size, 0.0, position.y / parent.tile_size) + offset_3d
+	return Vector3(position.x / CollisionObject25D.TILE_SIZE, 0.0, position.y / CollisionObject25D.TILE_SIZE) + offset_3d
 
 
 func _process(_delta: float) -> void:
@@ -88,8 +88,7 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if not shape: return
 	if not Engine.is_editor_hint() and not (is_inside_tree() and get_tree().debug_collisions_hint): return
-	var parent := get_parent() as CollisionObject25D
-	var ts: float = float(parent.tile_size) if parent else 16.0
+	var ts: float = float(CollisionObject25D.TILE_SIZE)
 	var box := _footprint()
 	var base := Rect2(Vector2(box.position.x, box.position.z + offset_3d.z - offset_3d.y - box.position.y) * ts, Vector2(box.size.x, box.size.z) * ts)
 	base.position.x += offset_3d.x * ts

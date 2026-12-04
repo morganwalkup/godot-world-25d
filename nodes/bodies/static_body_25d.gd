@@ -55,7 +55,7 @@ func _ready() -> void:
 	if navigation_obstacle and _has_footprint():
 		_obstacle = NavigationObstacle3D.new()
 		_obstacle.name = "NavigationObstacle3D"
-		_obstacle.radius = footprint_size.length() / 2.0 / tile_size
+		_obstacle.radius = footprint_size.length() / 2.0 / TILE_SIZE
 		_obstacle.height = wall_height
 		_obstacle.avoidance_enabled = true
 		core.add_child(_obstacle)
@@ -81,7 +81,7 @@ static func navigation_footprint_of(body: StaticBody25D) -> AABB:
 	var size_px: Vector2 = body.footprint_size
 	if body.navigation_obstacle or size_px.x <= 0.0 or size_px.y <= 0.0:
 		return AABB()
-	var ts: float = body.tile_size
+	var ts: float = body.TILE_SIZE
 	var h: float = body.height
 	var drawn: Vector2 = body.global_position if body.is_inside_tree() else body.position
 	var feet := Vector3(drawn.x / ts, h, drawn.y / ts + h)
@@ -96,7 +96,7 @@ func _has_footprint() -> bool:
 func _apply_constant_velocity() -> void:
 	var body := core as StaticBody3D
 	if not body: return
-	body.constant_linear_velocity = Vector3(constant_linear_velocity.x / tile_size, constant_vertical_velocity, constant_linear_velocity.y / tile_size)
+	body.constant_linear_velocity = Vector3(constant_linear_velocity.x / TILE_SIZE, constant_vertical_velocity, constant_linear_velocity.y / TILE_SIZE)
 	body.constant_angular_velocity = Vector3(0.0, constant_angular_velocity, 0.0)
 
 

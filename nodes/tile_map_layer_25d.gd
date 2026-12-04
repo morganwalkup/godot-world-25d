@@ -3,8 +3,7 @@
 class_name TileMapLayer25D extends TileMapLayer
 ## A TileMapLayer that also builds 3D collision: GridMap blocks from the "Item" custom data, and
 ## (with extrude_physics) 3D walls from the 2D physics polygons. The whole native TileMapLayer API
-## stays the same. The height level is z_index / 10, unless level_from_z_index is off.
-## Then it is "level", and z_index only sets the draw order.
+## stays the same. The height level is z_index / 10.
 ## GridMap cells are 1×1×1 blocks on the layer origin. Extruded walls are 1 block tall.
 ##
 ## A collision with the GridMap or the extrusion maps to this node through
@@ -21,8 +20,6 @@ var extrusion : StaticBody3D
 var _dirty := true
 var _built_level := 0
 
-## Draw-order gap between height levels. The level is z_index / Z_STEP.
-const Z_STEP: int = 10
 ## Size of one GridMap cell, in blocks. X is east, Y is up, and Z is south.
 const CELL_SIZE: Vector3 = Vector3(1, 1, 1)
 ## Height of each extruded wall above the floor at the layer's level, in blocks.
@@ -37,36 +34,6 @@ const WALL_HEIGHT: float = 1.0
 	set(library):
 		if grid_map: grid_map.mesh_library = library
 		mesh_library = library
-		_dirty = true
-## Friction and bounce of the blocks and the extruded walls. Empty uses the project default.
-## The material is GridMap.physics_material and the wall body's physics_material_override.
-@export var physics_material : PhysicsMaterial:
-	set(material):
-		if grid_map: grid_map.physics_material = material
-		if extrusion: extrusion.physics_material_override = material
-		physics_material = material
-## Shows the GridMap meshes. The 2D tiles stay drawn, and the collision stays on.
-## The extruded walls have no mesh.
-@export var visible_3d: bool = true:
-	set(value):
-		if grid_map: grid_map.visible = value
-		visible_3d = value
-
-@export_group("Height")
-## If on, the level is z_index / 10, and z_index also sets the 2D draw order.
-## If off, level sets the height, z_index only sets the draw order, and level shows in the inspector.
-@export var level_from_z_index: bool = true:
-	set(value):
-		level_from_z_index = value
-		_dirty = true
-		notify_property_list_changed()
-## Height of this layer, in blocks. Used when level_from_z_index is off, and hidden while that flag is on.
-## A tile at column X and row R on level L becomes the GridMap cell (X, L - 1, R + L).
-## The block fills Y from L - 1 up to L, so its top is a floor at height L and draws on row R.
-## Extruded walls start at height L.
-@export var level: int = 0:
-	set(value):
-		level = value
 		_dirty = true
 
 @export_group("Extrusion")
@@ -102,37 +69,8 @@ const WALL_HEIGHT: float = 1.0
 		if grid_map: grid_map.collision_mask = value
 		if extrusion: extrusion.collision_mask = value
 		collision_mask = value
-@export_group("Navigation")
-## Forwards GridMap.bake_navigation. Leave this off when a NavigationRegion25D bakes the map.
-## That bake reads the block colliders and the wall colliders, and the game loads the saved navmesh.
-@export var bake_navigation: bool = false:
-	set(value):
-		if grid_map: grid_map.bake_navigation = value
-		bake_navigation = value
-@export_group("Transform")
-## Euler rotation of the GridMap, in radians. The inspector shows degrees.
-## This rotates the blocks. The 2D tiles keep Node2D rotation, and the walls keep their own orientation.
-@export_custom(PROPERTY_HINT_RANGE, "-360,360,0.1,or_less,or_greater,radians") var rotation_3d: Vector3 = Vector3(0, 0, 0):
-	set(v_3):
-		if grid_map: grid_map.rotation = v_3
-		rotation_3d = v_3
-## Scale of the GridMap. This scales the blocks.
-## The 2D tiles keep Node2D scale, and the walls keep their own size.
-@export_custom(PROPERTY_HINT_LINK, "") var scale_3d: Vector3 = Vector3(1, 1, 1):
-	set(v_3):
-		if grid_map: grid_map.scale = v_3
-		scale_3d = v_3
 
 #endregion
-
-## Not shown. Level stays z_index / 10. The grid is not rotated, scaled, or nav-baked on its own.
-func _validate_property(property: Dictionary) -> void:
-	if String(property.name) in [
-		"physics_material", "visible_3d", "level_from_z_index", "level",
-		"Navigation", "bake_navigation",
-		"Transform", "rotation_3d", "scale_3d",
-	]:
-		property.usage &= ~PROPERTY_USAGE_EDITOR
 
 func _ready() -> void:
 	if not tile_set:
@@ -146,23 +84,16 @@ func _ready() -> void:
 	move_child(grid_map, 0)
 	
 	grid_map.mesh_library = mesh_library
-	grid_map.physics_material = physics_material
 	grid_map.cell_size = CELL_SIZE
 	grid_map.collision_layer = collision_layer
 	grid_map.collision_mask = collision_mask
 	grid_map.set_meta(CollisionObject25D.OWNER_META, self)
-	grid_map.bake_navigation = bake_navigation
-	grid_map.visible = visible_3d
-	
-	grid_map.rotation = rotation_3d
-	grid_map.scale = scale_3d
 	
 	extrusion = StaticBody3D.new()
 	extrusion.set_name(TileMapBuilder25D.EXTRUSION_NAME)
 	extrusion.collision_layer = extrusion_layer if extrusion_layer != 0 else collision_layer
 	extrusion.collision_mask = collision_mask
 	extrusion.set_meta(CollisionObject25D.OWNER_META, self)
-	extrusion.physics_material_override = physics_material
 	add_child(extrusion)
 	move_child(extrusion, 1)
 	
@@ -185,10 +116,9 @@ func get_extrusion() -> StaticBody3D:
 	return extrusion
 
 
-## Returns the height level of this layer.
+## The floor this layer stands on. Level L is z_index / 10.
 func get_level() -> int:
-	if level_from_z_index: return z_index / Z_STEP
-	return level
+	return z_index / CollisionObject25D.Z_STEP
 
 func _mark_dirty() -> void:
 	_dirty = true
