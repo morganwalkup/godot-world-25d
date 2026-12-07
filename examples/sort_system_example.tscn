@@ -1,0 +1,108 @@
+[gd_scene format=3 uid="uid://cfiur8plu3wwj"]
+
+[ext_resource type="PackedScene" uid="uid://d1sgg3bial5f7" path="res://addons/world_25d/examples/player.tscn" id="2_mwxfw"]
+[ext_resource type="PackedScene" uid="uid://bo8sog8wpw4n4" path="res://addons/world_25d/examples/static_body_25d.tscn" id="3_nhb8p"]
+[ext_resource type="Texture2D" uid="uid://c6u4mv2ecvtel" path="res://addons/world_25d/examples/assets/tileset.png" id="4_nce33"]
+[ext_resource type="Script" uid="uid://th1q6bteyw03" path="res://addons/world_25d/nodes/tile_map_layer_25d.gd" id="5_s7rhr"]
+[ext_resource type="MeshLibrary" uid="uid://rm1kdg06ylaf" path="res://addons/world_25d/examples/mesh/tiles_mesh.tres" id="6_hc7oc"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ogekl"]
+texture = ExtResource("4_nce33")
+0:0/0 = 0
+0:0/0/custom_data_0 = "Block"
+1:0/0 = 0
+1:0/0/custom_data_0 = "Block"
+2:0/0 = 0
+2:0/0/custom_data_0 = "Block"
+3:0/0 = 0
+3:0/0/custom_data_0 = "Block"
+4:0/0 = 0
+4:0/0/custom_data_0 = "Block"
+5:0/0 = 0
+5:0/0/custom_data_0 = "Block"
+6:0/0 = 0
+6:0/0/custom_data_0 = "Block"
+0:1/0 = 0
+0:1/0/custom_data_0 = "Block"
+1:1/0 = 0
+1:1/0/custom_data_0 = "Block"
+2:1/0 = 0
+2:1/0/custom_data_0 = "Block"
+3:1/0 = 0
+3:1/0/custom_data_0 = "Block"
+4:1/0 = 0
+4:1/0/custom_data_0 = "Block"
+5:1/0 = 0
+5:1/0/custom_data_0 = "Block"
+6:1/0 = 0
+6:1/0/custom_data_0 = "Block"
+2:2/0 = 0
+2:2/0/custom_data_0 = "Block"
+3:2/0 = 0
+3:2/0/custom_data_0 = "Block"
+4:2/0 = 0
+4:2/0/custom_data_0 = "Block"
+5:2/0 = 0
+5:2/0/custom_data_0 = "Block"
+6:2/0 = 0
+6:2/0/custom_data_0 = "Block"
+2:3/0 = 0
+2:3/0/custom_data_0 = "Block"
+3:3/0 = 0
+3:3/0/custom_data_0 = "Block"
+4:3/0 = 0
+4:3/0/custom_data_0 = "Block"
+5:3/0 = 0
+5:3/0/custom_data_0 = "Block"
+6:3/0 = 0
+6:3/0/custom_data_0 = "Block"
+
+[sub_resource type="TileSet" id="TileSet_ogy1d"]
+custom_data_layer_0/name = "Item"
+custom_data_layer_0/type = 4
+sources/0 = SubResource("TileSetAtlasSource_ogekl")
+
+[node name="Root25D" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Player" parent="." instance=ExtResource("2_mwxfw")]
+position = Vector2(62, -14)
+
+[node name="1" parent="." instance=ExtResource("3_nhb8p")]
+position = Vector2(0, 37)
+
+[node name="3" parent="." instance=ExtResource("3_nhb8p")]
+position = Vector2(0, -18)
+
+[node name="2" parent="." instance=ExtResource("3_nhb8p")]
+position = Vector2(0, 9)
+
+[node name="4" parent="." instance=ExtResource("3_nhb8p")]
+position = Vector2(0, -54)
+
+[node name="Map" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="-1" type="TileMapLayer" parent="Map"]
+z_index = -10
+y_sort_enabled = true
+tile_map_data = PackedByteArray("AAD6/wUAAAABAAAAAAD7/wUAAAABAAAAAAD8/wUAAAABAAAAAAD9/wUAAAABAAAAAAD+/wUAAAABAAAAAAD//wUAAAABAAAAAAAAAAUAAAABAAAAAAABAAUAAAABAAAAAAACAAUAAAABAAAAAAADAAUAAAABAAAAAAAEAAUAAAABAAAAAAAFAAUAAAABAAAAAAA=")
+tile_set = SubResource("TileSet_ogy1d")
+script = ExtResource("5_s7rhr")
+mesh_library = ExtResource("6_hc7oc")
+
+[node name="0" type="TileMapLayer" parent="Map"]
+y_sort_enabled = true
+tile_map_data = PackedByteArray("AAD8//z/AAAAAAEAAAD8//3/AAAAAAEAAAD8//7/AAABAAAAAAD8////AAAAAAEAAAD8/wAAAAAAAAEAAAD8/wEAAAAAAAEAAAD8/wIAAAAAAAEAAAD9//z/AAAAAAEAAAD9//3/AAABAAAAAAD9//7/AAAAAAEAAAD9////AAAAAAEAAAD9/wAAAAAAAAEAAAD9/wEAAAAAAAEAAAD9/wIAAAAAAAEAAAD+//z/AAAAAAEAAAD+//3/AAAAAAEAAAD+//7/AAAAAAEAAAD+////AAAAAAEAAAD+/wAAAAAAAAEAAAD+/wEAAAAAAAEAAAD+/wIAAAAAAAEAAAD///z/AAAAAAEAAAD///3/AAAAAAEAAAD///7/AAAAAAEAAAD/////AAAAAAEAAAD//wAAAAAAAAEAAAD//wEAAAAAAAEAAAD//wIAAAAAAAEAAAAAAPz/AAAAAAEAAAAAAP3/AAAAAAEAAAAAAP7/AAAAAAEAAAAAAP//AAAAAAEAAAAAAAAAAAAAAAEAAAAAAAEAAAAAAAEAAAAAAAIAAAAAAAEAAAABAPz/AAAAAAEAAAABAP3/AAAAAAEAAAABAP7/AAAAAAEAAAABAP//AAAAAAEAAAABAAAAAAAAAAEAAAABAAEAAAAAAAEAAAABAAIAAAAAAAEAAAACAPz/AAAAAAEAAAACAP3/AAAAAAEAAAACAP7/AAAAAAEAAAACAP//AAAAAAEAAAACAAAAAAAAAAEAAAACAAEAAAAAAAEAAAACAAIAAAAAAAEAAAADAPz/AAAAAAEAAAADAP3/AAAAAAEAAAADAP7/AAAAAAEAAAADAP//AAAAAAEAAAADAAAAAAAAAAEAAAADAAEAAAAAAAEAAAADAAIAAAAAAAEAAAD8/wMAAAAAAAEAAAD9/wMAAAAAAAEAAAD+/wMAAAAAAAEAAAD//wMAAAAAAAEAAAAAAAMAAAAAAAEAAAABAAMAAAAAAAEAAAACAAMAAAAAAAEAAAADAAMAAAABAAAAAAAEAAMAAAABAAAAAAAEAPz/AAAAAAEAAAAEAP3/AAAAAAEAAAAEAP7/AAAAAAEAAAAEAP//AAAAAAEAAAAEAAAAAAAAAAEAAAAEAAEAAAAAAAEAAAAEAAIAAAAAAAEAAAD7//z/AAAAAAEAAAD7//3/AAAAAAEAAAD7//7/AAAAAAEAAAD7////AAAAAAEAAAD7/wAAAAAAAAEAAAD7/wEAAAAAAAEAAAD7/wIAAAAAAAEAAAD7/wMAAAAAAAEAAAD6//v/AAAAAAEAAAD6//z/AAAAAAEAAAD6//3/AAAAAAEAAAD6//7/AAAAAAEAAAD6////AAAAAAEAAAD6/wAAAAAAAAEAAAD6/wEAAAAAAAEAAAD6/wIAAAAAAAEAAAD6/wMAAAAAAAEAAAD6/wQAAAAAAAEAAAD7//v/AAAAAAEAAAD7/wQAAAAAAAEAAAD8//v/AAAAAAEAAAD8/wQAAAAAAAEAAAD9//v/AAAAAAEAAAD9/wQAAAAAAAEAAAD+//v/AAAAAAEAAAD+/wQAAAAAAAEAAAD///v/AAAAAAEAAAD//wQAAAAAAAEAAAAAAPv/AAAAAAEAAAAAAAQAAAAAAAEAAAABAPv/AAAAAAEAAAABAAQAAAAAAAEAAAACAPv/AAAAAAEAAAACAAQAAAAAAAEAAAADAPv/AAAAAAEAAAADAAQAAAAAAAEAAAAEAPv/AAAAAAEAAAAEAAQAAAAAAAEAAAAFAPv/AAAAAAEAAAAFAPz/AAAAAAEAAAAFAP3/AAAAAAEAAAAFAP7/AAAAAAEAAAAFAP//AAAAAAEAAAAFAAAAAAAAAAEAAAAFAAEAAAAAAAEAAAAFAAIAAAAAAAEAAAAFAAMAAAAAAAEAAAAFAAQAAAAAAAEAAAD6//r/AAAAAAEAAAD7//r/AAAAAAEAAAD8//r/AAAAAAEAAAD9//r/AAAAAAEAAAD+//r/AAAAAAEAAAD///r/AAAAAAEAAAAAAPr/AAAAAAEAAAABAPr/AAAAAAEAAAACAPr/AAAAAAEAAAADAPr/AAAAAAEAAAAEAPr/AAAAAAEAAAAFAPr/AAAAAAEAAAA=")
+tile_set = SubResource("TileSet_ogy1d")
+script = ExtResource("5_s7rhr")
+mesh_library = ExtResource("6_hc7oc")
+
+[node name="1" type="TileMapLayer" parent="Map"]
+z_index = 10
+y_sort_enabled = true
+tile_map_data = PackedByteArray("AAADAAIAAAAAAAAAAAAEAAIAAAAAAAAAAAD8//z/AAAAAAAAAAD8//3/AAAAAAAAAAD9//z/AAAAAAAAAAA=")
+tile_set = SubResource("TileSet_ogy1d")
+script = ExtResource("5_s7rhr")
+mesh_library = ExtResource("6_hc7oc")
+

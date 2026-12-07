@@ -1,0 +1,155 @@
+[gd_scene format=3 uid="uid://dq0owsrd447fy"]
+
+[ext_resource type="Script" uid="uid://r7imlxxd3hbv" path="res://addons/world_25d/nodes/collision_shape_25d.gd" id="cs_25d"]
+[ext_resource type="Texture2D" uid="uid://c6u4mv2ecvtel" path="res://addons/world_25d/examples/assets/tileset.png" id="2_geley"]
+[ext_resource type="Script" uid="uid://th1q6bteyw03" path="res://addons/world_25d/nodes/tile_map_layer_25d.gd" id="3_a23ui"]
+[ext_resource type="MeshLibrary" uid="uid://rm1kdg06ylaf" path="res://addons/world_25d/examples/mesh/tiles_mesh.tres" id="4_uaaxx"]
+[ext_resource type="Script" uid="uid://c4jpvau84mi7k" path="res://addons/world_25d/nodes/shadow_25d.gd" id="6_uaaxx"]
+[ext_resource type="Texture2D" uid="uid://rvj40e0hpbx3" path="res://addons/world_25d/examples/assets/shadow.png" id="6_uhfqq"]
+[ext_resource type="Texture2D" uid="uid://1dtkll3jibsk" path="res://addons/world_25d/examples/assets/basic.png" id="8_qtgls"]
+[ext_resource type="Script" uid="uid://cnnhpb23fvrgt" path="res://addons/world_25d/examples/code/shadow_example_body.gd" id="9_qtgls"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_uhfqq"]
+texture = ExtResource("2_geley")
+0:0/0 = 0
+0:0/0/custom_data_0 = "Block"
+1:0/0 = 0
+1:0/0/custom_data_0 = "Block"
+2:0/0 = 0
+2:0/0/custom_data_0 = "Block"
+3:0/0 = 0
+3:0/0/custom_data_0 = "Block"
+4:0/0 = 0
+4:0/0/custom_data_0 = "Block"
+5:0/0 = 0
+5:0/0/custom_data_0 = "Block"
+6:0/0 = 0
+6:0/0/custom_data_0 = "Block"
+0:1/0 = 0
+0:1/0/custom_data_0 = "Block"
+1:1/0 = 0
+1:1/0/custom_data_0 = "Block"
+2:1/0 = 0
+2:1/0/custom_data_0 = "Block"
+3:1/0 = 0
+3:1/0/custom_data_0 = "Block"
+4:1/0 = 0
+4:1/0/custom_data_0 = "Block"
+5:1/0 = 0
+5:1/0/custom_data_0 = "Block"
+6:1/0 = 0
+6:1/0/custom_data_0 = "Block"
+2:2/0 = 0
+2:2/0/custom_data_0 = "Block"
+3:2/0 = 0
+3:2/0/custom_data_0 = "Block"
+4:2/0 = 0
+4:2/0/custom_data_0 = "Block"
+5:2/0 = 0
+5:2/0/custom_data_0 = "Block"
+6:2/0 = 0
+6:2/0/custom_data_0 = "Block"
+2:3/0 = 0
+2:3/0/custom_data_0 = "Block"
+3:3/0 = 0
+3:3/0/custom_data_0 = "Block"
+4:3/0 = 0
+4:3/0/custom_data_0 = "Block"
+5:3/0 = 0
+5:3/0/custom_data_0 = "Block"
+6:3/0 = 0
+6:3/0/custom_data_0 = "Block"
+
+[sub_resource type="TileSet" id="TileSet_qtgls"]
+custom_data_layer_0/name = "Item"
+custom_data_layer_0/type = 4
+sources/0 = SubResource("TileSetAtlasSource_uhfqq")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qtgls"]
+
+[node name="Root25D" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Map" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="-1" type="TileMapLayer" parent="Map"]
+z_index = -10
+y_sort_enabled = true
+tile_map_data = PackedByteArray("AAD6/wEAAAABAAAAAAD7/wEAAAABAAAAAAD8/wEAAAABAAAAAAD9/wEAAAABAAAAAAD+/wEAAAABAAAAAAD//wEAAAABAAAAAAAAAAEAAAABAAAAAAABAAEAAAABAAAAAAACAAEAAAABAAAAAAADAAEAAAABAAAAAAAEAAEAAAABAAAAAAAFAAEAAAABAAAAAAA=")
+tile_set = SubResource("TileSet_qtgls")
+script = ExtResource("3_a23ui")
+mesh_library = ExtResource("4_uaaxx")
+
+[node name="0" type="TileMapLayer" parent="Map"]
+y_sort_enabled = true
+tile_map_data = PackedByteArray("AAD/////AAAAAAAAAAD///7/AAAAAAAAAAD+//7/AAAAAAAAAAD+////AAAAAAAAAAD9////AAAAAAAAAAD9//7/AAAAAAAAAAD9//3/AAAAAAAAAAD+//3/AAAAAAAAAAD///3/AAAAAAAAAAAAAP3/AAAAAAAAAAAAAP7/AAAAAAAAAAAAAP//AAAAAAAAAAABAP//AAAAAAAAAAABAP7/AAAAAAAAAAABAP3/AAAAAAAAAAACAP3/AAAAAAAAAAACAP7/AAAAAAAAAAACAP//AAAAAAAAAAAAAPz/AAAAAAAAAAABAPz/AAAAAAAAAAACAPz/AAAAAAAAAAADAPz/AAAAAAAAAAADAP3/AAAAAAAAAAADAP7/AAAAAAAAAAADAP//AAAAAAAAAAADAAAAAAAAAAAAAAACAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//wAAAAAAAAAAAAD+/wAAAAAAAAAAAAD9/wAAAAAAAAAAAAD8/wAAAAAAAAAAAAD8////AAAAAAAAAAD8//7/AAAAAAAAAAD8//3/AAAAAAAAAAD8//z/AAAAAAAAAAD9//z/AAAAAAAAAAD+//z/AAAAAAAAAAD///z/AAAAAAAAAAAEAPz/AAAAAAAAAAAEAP3/AAAAAAAAAAAEAP7/AAAAAAAAAAAEAP//AAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAFAP//AAAAAAAAAAAFAP3/AAAAAAAAAAAFAP7/AAAAAAAAAAAFAPz/AAAAAAAAAAD7//z/AAAAAAAAAAD7//3/AAAAAAAAAAD7//7/AAAAAAAAAAD7////AAAAAAAAAAD7/wAAAAAAAAAAAAD6/wAAAAAAAAAAAAD6////AAAAAAAAAAD6//3/AAAAAAAAAAD6//7/AAAAAAAAAAD6//z/AAAAAAAAAAA=")
+tile_set = SubResource("TileSet_qtgls")
+script = ExtResource("3_a23ui")
+mesh_library = ExtResource("4_uaaxx")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -23)
+zoom = Vector2(4, 4)
+
+[node name="Coloration" type="Node2D" parent="."]
+z_index = 1
+y_sort_enabled = true
+position = Vector2(-51, -23)
+script = ExtResource("9_qtgls")
+metadata/_custom_type_script = "uid://7h31iy1d6nmc"
+
+[node name="CollisionShape25D" type="Node2D" parent="Coloration"]
+script = ExtResource("cs_25d")
+shape = SubResource("BoxShape3D_qtgls")
+offset_3d = Vector3(0, 0.5, 0)
+
+[node name="Shadow25D" type="Sprite2D" parent="Coloration"]
+show_behind_parent = true
+z_as_relative = false
+y_sort_enabled = true
+position = Vector2(0, 7.9896727)
+texture = ExtResource("6_uhfqq")
+script = ExtResource("6_uaaxx")
+shadow_opacity = 1.0
+pivot_offset = Vector2(0, 8)
+metadata/_custom_type_script = "uid://c4jpvau84mi7k"
+
+[node name="Sprite2D" type="Sprite2D" parent="Coloration"]
+position = Vector2(-1, -1)
+texture = ExtResource("8_qtgls")
+offset = Vector2(0, -8)
+flip_h = true
+hframes = 10
+vframes = 16
+
+[node name="Discoloration" type="Node2D" parent="."]
+z_index = 1
+y_sort_enabled = true
+position = Vector2(52, -23)
+script = ExtResource("9_qtgls")
+metadata/_custom_type_script = "uid://7h31iy1d6nmc"
+
+[node name="CollisionShape25D" type="Node2D" parent="Discoloration"]
+script = ExtResource("cs_25d")
+shape = SubResource("BoxShape3D_qtgls")
+offset_3d = Vector3(0, 0.5, 0)
+
+[node name="Shadow25D" type="Sprite2D" parent="Discoloration"]
+show_behind_parent = true
+z_as_relative = false
+y_sort_enabled = true
+position = Vector2(0, 7.9896727)
+texture = ExtResource("6_uhfqq")
+script = ExtResource("6_uaaxx")
+shadow_opacity = 1.0
+pivot_offset = Vector2(0, 8)
+metadata/_custom_type_script = "uid://c4jpvau84mi7k"
+
+[node name="Sprite2D" type="Sprite2D" parent="Discoloration"]
+position = Vector2(-1, -1)
+texture = ExtResource("8_qtgls")
+offset = Vector2(0, -8)
+flip_h = true
+hframes = 10
+vframes = 16

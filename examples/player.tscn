@@ -1,0 +1,828 @@
+[gd_scene format=3 uid="uid://d1sgg3bial5f7"]
+
+[ext_resource type="Script" uid="uid://djuketxct7ltf" path="res://addons/world_25d/examples/code/player.gd" id="1_rxg4x"]
+[ext_resource type="Texture2D" uid="uid://1dtkll3jibsk" path="res://addons/world_25d/examples/assets/basic.png" id="2_rxg4x"]
+[ext_resource type="Script" uid="uid://c4jpvau84mi7k" path="res://addons/world_25d/nodes/shadow_25d.gd" id="3_7dqni"]
+[ext_resource type="Texture2D" uid="uid://rvj40e0hpbx3" path="res://addons/world_25d/examples/assets/shadow.png" id="3_43feq"]
+[ext_resource type="Script" uid="uid://r7imlxxd3hbv" path="res://addons/world_25d/nodes/collision_shape_25d.gd" id="cs_25d"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h24nl"]
+
+[sub_resource type="Animation" id="Animation_sqi8f"]
+resource_name = "Idle Down"
+length = 2.0
+loop_mode = 1
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [2, 3]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_8dohw"]
+resource_name = "Idle Left"
+length = 2.0
+loop_mode = 1
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, 1]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_vlb61"]
+resource_name = "Idle Right"
+length = 2.0
+loop_mode = 1
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, 1]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, true]
+}
+
+[sub_resource type="Animation" id="Animation_xywr7"]
+resource_name = "Idle Up"
+length = 2.0
+loop_mode = 1
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [4]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_2nnqo"]
+resource_name = "Jump Down"
+loop_mode = 1
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [37]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_6vysq"]
+resource_name = "Jump Down Down"
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [36]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_n7wk7"]
+resource_name = "Jump Down Left"
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [24]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_ulhwd"]
+resource_name = "Jump Down Right"
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [24]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, true]
+}
+
+[sub_resource type="Animation" id="Animation_pxba6"]
+resource_name = "Jump Down Up"
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [30]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_14yey"]
+resource_name = "Jump Left"
+loop_mode = 1
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [25]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_jamto"]
+resource_name = "Jump Right"
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [25]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, true]
+}
+
+[sub_resource type="Animation" id="Animation_k7ds0"]
+resource_name = "Jump Up"
+loop_mode = 1
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [31]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_5sqsh"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="Animation" id="Animation_255js"]
+resource_name = "Run Down"
+length = 0.6
+loop_mode = 1
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [29, 30, 31, 32, 33, 34]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_wom78"]
+resource_name = "Run Left"
+length = 0.6
+loop_mode = 1
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [23, 24, 25, 26, 27, 28]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_0r7r6"]
+resource_name = "Run Right"
+length = 0.6
+loop_mode = 1
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [23, 24, 25, 26, 27, 28]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [true, true, true, true, true, true]
+}
+
+[sub_resource type="Animation" id="Animation_n003c"]
+resource_name = "Run Up"
+length = 0.6
+loop_mode = 1
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [35, 36, 37, 38, 39, 40]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:flip_h")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_8oupr"]
+_data = {
+&"Idle Down": SubResource("Animation_sqi8f"),
+&"Idle Left": SubResource("Animation_8dohw"),
+&"Idle Right": SubResource("Animation_vlb61"),
+&"Idle Up": SubResource("Animation_xywr7"),
+&"Jump Down": SubResource("Animation_2nnqo"),
+&"Jump Down Down": SubResource("Animation_6vysq"),
+&"Jump Down Left": SubResource("Animation_n7wk7"),
+&"Jump Down Right": SubResource("Animation_ulhwd"),
+&"Jump Down Up": SubResource("Animation_pxba6"),
+&"Jump Left": SubResource("Animation_14yey"),
+&"Jump Right": SubResource("Animation_jamto"),
+&"Jump Up": SubResource("Animation_k7ds0"),
+&"RESET": SubResource("Animation_5sqsh"),
+&"Run Down": SubResource("Animation_255js"),
+&"Run Left": SubResource("Animation_wom78"),
+&"Run Right": SubResource("Animation_0r7r6"),
+&"Run Up": SubResource("Animation_n003c")
+}
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rdgqb"]
+animation = &"Idle Left"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_p61rc"]
+animation = &"Idle Right"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vstwl"]
+animation = &"Idle Up"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tp16y"]
+animation = &"Idle Down"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2s2aj"]
+animation = &"Jump Down"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xdpjr"]
+animation = &"Idle Down"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tkw2h"]
+animation = &"Idle Up"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_720bp"]
+animation = &"Idle Up"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_b3tmi"]
+snap = Vector2(0.5, 0.5)
+blend_mode = 1
+blend_point_0/node = SubResource("AnimationNodeAnimation_rdgqb")
+blend_point_0/pos = Vector2(-1, 0)
+blend_point_0/name = &"0"
+blend_point_1/node = SubResource("AnimationNodeAnimation_p61rc")
+blend_point_1/pos = Vector2(1, 0)
+blend_point_1/name = &"1"
+blend_point_2/node = SubResource("AnimationNodeAnimation_vstwl")
+blend_point_2/pos = Vector2(0, -1)
+blend_point_2/name = &"2"
+blend_point_3/node = SubResource("AnimationNodeAnimation_tp16y")
+blend_point_3/pos = Vector2(0, 1)
+blend_point_3/name = &"3"
+blend_point_4/node = SubResource("AnimationNodeAnimation_2s2aj")
+blend_point_4/pos = Vector2(-0.5, 0.5)
+blend_point_4/name = &"4"
+blend_point_5/node = SubResource("AnimationNodeAnimation_xdpjr")
+blend_point_5/pos = Vector2(0.5, 0.5)
+blend_point_5/name = &"5"
+blend_point_6/node = SubResource("AnimationNodeAnimation_tkw2h")
+blend_point_6/pos = Vector2(0.5, -0.5)
+blend_point_6/name = &"6"
+blend_point_7/node = SubResource("AnimationNodeAnimation_720bp")
+blend_point_7/pos = Vector2(-0.5, -0.5)
+blend_point_7/name = &"7"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_68fga"]
+animation = &"Jump Down Left"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ulw8l"]
+animation = &"Jump Down Right"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_n6s0j"]
+animation = &"Jump Down Up"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1xkip"]
+animation = &"Jump Down Down"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5bh7x"]
+animation = &"Jump Down Up"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_60rgu"]
+animation = &"Jump Down Up"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_r6dg0"]
+animation = &"Jump Down Down"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rtwb0"]
+animation = &"Jump Down Down"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_oajs1"]
+snap = Vector2(0.5, 0.5)
+blend_mode = 1
+blend_point_0/node = SubResource("AnimationNodeAnimation_68fga")
+blend_point_0/pos = Vector2(-1, 0)
+blend_point_0/name = &"0"
+blend_point_1/node = SubResource("AnimationNodeAnimation_ulw8l")
+blend_point_1/pos = Vector2(1, 0)
+blend_point_1/name = &"1"
+blend_point_2/node = SubResource("AnimationNodeAnimation_n6s0j")
+blend_point_2/pos = Vector2(0, 1)
+blend_point_2/name = &"2"
+blend_point_3/node = SubResource("AnimationNodeAnimation_1xkip")
+blend_point_3/pos = Vector2(0, -1)
+blend_point_3/name = &"3"
+blend_point_4/node = SubResource("AnimationNodeAnimation_5bh7x")
+blend_point_4/pos = Vector2(-0.5, 0.5)
+blend_point_4/name = &"4"
+blend_point_5/node = SubResource("AnimationNodeAnimation_60rgu")
+blend_point_5/pos = Vector2(0.5, 0.5)
+blend_point_5/name = &"5"
+blend_point_6/node = SubResource("AnimationNodeAnimation_r6dg0")
+blend_point_6/pos = Vector2(0.5, -0.5)
+blend_point_6/name = &"6"
+blend_point_7/node = SubResource("AnimationNodeAnimation_rtwb0")
+blend_point_7/pos = Vector2(-0.5, -0.5)
+blend_point_7/name = &"7"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_st8xe"]
+animation = &"Jump Left"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_twrrj"]
+animation = &"Jump Right"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ou22l"]
+animation = &"Jump Down"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0dcop"]
+animation = &"Jump Up"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rg16k"]
+animation = &"Jump Up"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5yp55"]
+animation = &"Jump Up"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vhpra"]
+animation = &"Jump Down"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_po4cv"]
+animation = &"Jump Down"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_xw210"]
+snap = Vector2(0.5, 0.5)
+blend_mode = 1
+blend_point_0/node = SubResource("AnimationNodeAnimation_st8xe")
+blend_point_0/pos = Vector2(-1, 0)
+blend_point_0/name = &"0"
+blend_point_1/node = SubResource("AnimationNodeAnimation_twrrj")
+blend_point_1/pos = Vector2(1, 0)
+blend_point_1/name = &"1"
+blend_point_2/node = SubResource("AnimationNodeAnimation_ou22l")
+blend_point_2/pos = Vector2(0, -1)
+blend_point_2/name = &"2"
+blend_point_3/node = SubResource("AnimationNodeAnimation_0dcop")
+blend_point_3/pos = Vector2(0, 1)
+blend_point_3/name = &"3"
+blend_point_4/node = SubResource("AnimationNodeAnimation_rg16k")
+blend_point_4/pos = Vector2(-0.5, 0.5)
+blend_point_4/name = &"4"
+blend_point_5/node = SubResource("AnimationNodeAnimation_5yp55")
+blend_point_5/pos = Vector2(0.5, 0.5)
+blend_point_5/name = &"5"
+blend_point_6/node = SubResource("AnimationNodeAnimation_vhpra")
+blend_point_6/pos = Vector2(-0.5, -0.5)
+blend_point_6/name = &"6"
+blend_point_7/node = SubResource("AnimationNodeAnimation_po4cv")
+blend_point_7/pos = Vector2(0.5, -0.5)
+blend_point_7/name = &"7"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ysn6m"]
+animation = &"Run Left"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rwluv"]
+animation = &"Run Right"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_e8r38"]
+animation = &"Run Down"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dyihj"]
+animation = &"Run Up"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yljw3"]
+animation = &"Run Down"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pw0c7"]
+animation = &"Run Down"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2trvw"]
+animation = &"Run Up"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vegby"]
+animation = &"Run Up"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_fxg1g"]
+snap = Vector2(0.5, 0.5)
+blend_mode = 1
+blend_point_0/node = SubResource("AnimationNodeAnimation_ysn6m")
+blend_point_0/pos = Vector2(-1, 0)
+blend_point_0/name = &"0"
+blend_point_1/node = SubResource("AnimationNodeAnimation_rwluv")
+blend_point_1/pos = Vector2(1, 0)
+blend_point_1/name = &"1"
+blend_point_2/node = SubResource("AnimationNodeAnimation_e8r38")
+blend_point_2/pos = Vector2(0, 1)
+blend_point_2/name = &"2"
+blend_point_3/node = SubResource("AnimationNodeAnimation_dyihj")
+blend_point_3/pos = Vector2(0, -1)
+blend_point_3/name = &"3"
+blend_point_4/node = SubResource("AnimationNodeAnimation_yljw3")
+blend_point_4/pos = Vector2(-0.5, 0.5)
+blend_point_4/name = &"4"
+blend_point_5/node = SubResource("AnimationNodeAnimation_pw0c7")
+blend_point_5/pos = Vector2(0.5, 0.5)
+blend_point_5/name = &"5"
+blend_point_6/node = SubResource("AnimationNodeAnimation_2trvw")
+blend_point_6/pos = Vector2(0.5, -0.5)
+blend_point_6/name = &"6"
+blend_point_7/node = SubResource("AnimationNodeAnimation_vegby")
+blend_point_7/pos = Vector2(-0.5, -0.5)
+blend_point_7/name = &"7"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_fxcic"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_vaujd"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7t7hr"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_bfffl"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_cfud7"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_k30ru"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_86v13"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_dn4a2"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_1t77o"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_3f3te"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_c8uvk"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_8ga6c"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_5tcix"]
+states/Idle/node = SubResource("AnimationNodeBlendSpace2D_b3tmi")
+states/Idle/position = Vector2(337, 59)
+states/Jump/node = SubResource("AnimationNodeBlendSpace2D_xw210")
+states/Jump/position = Vector2(337, 185)
+"states/Jump Down/node" = SubResource("AnimationNodeBlendSpace2D_oajs1")
+"states/Jump Down/position" = Vector2(525, 185)
+states/Move/node = SubResource("AnimationNodeBlendSpace2D_fxg1g")
+states/Move/position = Vector2(525, 59)
+transitions = ["Idle", "Move", SubResource("AnimationNodeStateMachineTransition_fxcic"), "Move", "Idle", SubResource("AnimationNodeStateMachineTransition_vaujd"), "Idle", "Jump", SubResource("AnimationNodeStateMachineTransition_7t7hr"), "Jump", "Idle", SubResource("AnimationNodeStateMachineTransition_bfffl"), "Move", "Jump Down", SubResource("AnimationNodeStateMachineTransition_cfud7"), "Jump Down", "Move", SubResource("AnimationNodeStateMachineTransition_k30ru"), "Idle", "Jump Down", SubResource("AnimationNodeStateMachineTransition_86v13"), "Jump Down", "Idle", SubResource("AnimationNodeStateMachineTransition_dn4a2"), "Move", "Jump", SubResource("AnimationNodeStateMachineTransition_1t77o"), "Jump", "Move", SubResource("AnimationNodeStateMachineTransition_3f3te"), "Jump", "Jump Down", SubResource("AnimationNodeStateMachineTransition_c8uvk"), "Jump Down", "Jump", SubResource("AnimationNodeStateMachineTransition_8ga6c")]
+
+[node name="Player" type="Node2D" unique_id=1773448267]
+z_index = 1
+y_sort_enabled = true
+script = ExtResource("1_rxg4x")
+use_gravity = true
+gravity_3d = 10.0
+metadata/_custom_type_script = "uid://7h31iy1d6nmc"
+
+[node name="CollisionShape25D" type="Node2D" parent="." unique_id=1906345849]
+script = ExtResource("cs_25d")
+shape = SubResource("BoxShape3D_h24nl")
+offset_3d = Vector3(0, 0.5, 0)
+
+[node name="Shadow25D" type="Sprite2D" parent="." unique_id=2071353534]
+show_behind_parent = true
+z_as_relative = false
+y_sort_enabled = true
+position = Vector2(0, 8)
+texture = ExtResource("3_43feq")
+script = ExtResource("3_7dqni")
+shadow_opacity = 1.0
+pivot_offset = Vector2(0, 8)
+metadata/_custom_type_script = "uid://c4jpvau84mi7k"
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=287057072]
+y_sort_enabled = true
+position = Vector2(0, 10)
+texture = ExtResource("2_rxg4x")
+offset = Vector2(0, -22)
+flip_h = true
+hframes = 10
+vframes = 16
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=200640845]
+libraries/ = SubResource("AnimationLibrary_8oupr")
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=1299284552]
+deterministic = false
+callback_mode_discrete = 1
+tree_root = SubResource("AnimationNodeStateMachine_5tcix")
+anim_player = NodePath("../AnimationPlayer")
+parameters/Idle/blend_position = Vector2(-0.00327867, -0.0176991)
+parameters/Jump/blend_position = Vector2(0, 0)
+"parameters/Jump Down/blend_position" = Vector2(0, 0)
+parameters/Move/blend_position = Vector2(0, 0)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=2001046673]
+zoom = Vector2(4, 4)
